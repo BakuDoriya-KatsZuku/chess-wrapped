@@ -38,11 +38,6 @@ export interface VariantGame {
   result: Result;
 }
 
-export interface AccountInput {
-  platform: Platform;
-  username: string;
-}
-
 export interface AccountProfile {
   platform: Platform;
   /** Username as the site shows it. */

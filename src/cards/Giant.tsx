@@ -3,7 +3,8 @@ import type { CardProps } from '../story/types';
 import type { Stats } from '../stats/types';
 import { Meme } from '../story/chrome';
 import { Hero } from './kit';
-import { PLATFORM_NAME, delay, fmtDay, fmtN, fmtSigned } from './format';
+import { PLATFORM_NAME } from '../app/run';
+import { delay, fmtDay, fmtN, fmtSigned } from '../ui/format';
 import './kit.css';
 import './Giant.css';
 

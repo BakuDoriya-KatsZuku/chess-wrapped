@@ -1,5 +1,6 @@
 import type { CardId, Stats, Tone } from '../stats/types';
-import { monthName, monthShort } from '../data/year';
+import { monthName } from '../data/year';
+import { fmtDay, fmtN } from '../ui/format';
 
 /**
  * One meme line. Facts in templates must match /code/.plans/meme-bank.md (memeRef = bank id).
@@ -23,11 +24,9 @@ export interface Line {
   namesOpponent: boolean;
 }
 
-export const n = (x: number) => x.toLocaleString('en-US');
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 /** Maps value from [from, to] to [0, 1]. */
 const ramp = (v: number, from: number, to: number) => clamp01((v - from) / (to - from));
-const shortDate = (ms: number) => `${monthShort(new Date(ms).getMonth())} ${new Date(ms).getDate()}`;
 const speedName = (s: string) => (s === 'daily' ? 'daily' : s);
 const topSpeedPct = (s: Stats) => Math.round((s.speeds.counts[s.speeds.top] / Math.max(1, s.speeds.total)) * 100);
 const mainLine = (s: Stats) => s.rating.lines[0] ?? null;
@@ -50,8 +49,8 @@ const L = (d: Def): Line => ({
 export const POOL: Line[] = [
   // 1 Intro
   L({ id: 'intro-m1', card: 'intro', memeRef: null, tone: 'mild', text: (s) => `${s.year}: you vs the 64 squares. Let us see who won.` }),
-  L({ id: 'intro-s1', card: 'intro', memeRef: null, tone: 'spicy', text: (s) => `${n(s.volume.games)} games. Your screen time report is in another app. This one is worse.` }),
-  L({ id: 'intro-u1', card: 'intro', memeRef: null, tone: 'unhinged', text: (s) => `${n(s.volume.games)} games of chess. Touch grass? Not in the opening book.` }),
+  L({ id: 'intro-s1', card: 'intro', memeRef: null, tone: 'spicy', text: (s) => `${fmtN(s.volume.games)} games. Your screen time report is in another app. This one is worse.` }),
+  L({ id: 'intro-u1', card: 'intro', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.volume.games)} games of chess. Touch grass? Not in the opening book.` }),
   L({
     id: 'C14-s1', card: 'intro', memeRef: 'C14', tone: 'spicy', priority: 0.2,
     when: (s) => s.intro.memberSinceYear === 2020, strength: () => 0.6,
@@ -65,19 +64,19 @@ export const POOL: Line[] = [
   }),
 
   // 2 Volume
-  L({ id: 'volume-m1', card: 'volume', memeRef: null, tone: 'mild', text: (s) => `${n(s.volume.hours)} hours at the board. That is ${n(Math.round(s.volume.hours / 24))} full days of chess.` }),
-  L({ id: 'volume-s1', card: 'volume', memeRef: null, tone: 'spicy', text: (s) => `${n(s.volume.games)} games. Your other hobbies have filed a missing person report.` }),
-  L({ id: 'volume-u1', card: 'volume', memeRef: null, tone: 'unhinged', text: (s) => `${n(s.volume.hours)} hours of chess. Your chair filed for overtime.` }),
+  L({ id: 'volume-m1', card: 'volume', memeRef: null, tone: 'mild', text: (s) => `${fmtN(s.volume.hours)} hours at the board. That is ${fmtN(Math.round(s.volume.hours / 24))} full days of chess.` }),
+  L({ id: 'volume-s1', card: 'volume', memeRef: null, tone: 'spicy', text: (s) => `${fmtN(s.volume.games)} games. Your other hobbies have filed a missing person report.` }),
+  L({ id: 'volume-u1', card: 'volume', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.volume.hours)} hours of chess. Your chair filed for overtime.` }),
   L({
     id: 'C13-s1', card: 'volume', memeRef: 'C13', tone: 'spicy', priority: 0.1,
     when: (s) => (s.volume.busiestDay?.games ?? 0) >= 25,
     strength: (s) => ramp(s.volume.busiestDay?.games ?? 0, 25, 80),
-    text: (s) => `${s.volume.busiestDay!.games} games on ${shortDate(s.volume.busiestDay!.ms)}. You are why the servers crashed.`,
+    text: (s) => `${s.volume.busiestDay!.games} games on ${fmtDay(s.volume.busiestDay!.ms)}. You are why the servers crashed.`,
   }),
   L({
     id: 'C12-s1', card: 'volume', memeRef: 'C12', tone: 'spicy', priority: 0.15,
     when: (s) => s.volume.games >= 1000, strength: (s) => ramp(s.volume.games, 1000, 4000),
-    text: (s) => `${n(s.volume.games)} games. "I hate chess." Sure you do.`,
+    text: (s) => `${fmtN(s.volume.games)} games. "I hate chess." Sure you do.`,
   }),
 
   // C1 Versus
@@ -125,12 +124,12 @@ export const POOL: Line[] = [
   L({ id: 'clock-s1', card: 'clock', memeRef: null, tone: 'spicy', text: (s) => `${s.clock.tag}. Your sleep schedule plays the Bongcloud.` }),
   L({
     id: 'clock-u1', card: 'clock', memeRef: null, tone: 'unhinged',
-    text: (s) => `${n(s.clock.afterMidnight)} games after midnight. Your sleep schedule resigned on move 1.`,
+    text: (s) => `${fmtN(s.clock.afterMidnight)} games after midnight. Your sleep schedule resigned on move 1.`,
   }),
   L({
     id: 'A1-s1', card: 'clock', memeRef: 'A1', tone: 'spicy', priority: 0.3,
     when: (s) => s.clock.afterMidnight >= 30, strength: (s) => ramp(s.clock.afterMidnight, 30, 500),
-    text: (s) => `${n(s.clock.afterMidnight)} games in pajamas. FIDE fined you $${n(s.clock.afterMidnight * 200)} and refuses to pair you for round 9.`,
+    text: (s) => `${fmtN(s.clock.afterMidnight)} games in pajamas. FIDE fined you $${fmtN(s.clock.afterMidnight * 200)} and refuses to pair you for round 9.`,
   }),
   L({
     id: 'A1-m1', card: 'clock', memeRef: 'A1', tone: 'mild', priority: 0.1,
@@ -144,9 +143,9 @@ export const POOL: Line[] = [
   }),
 
   // 5 Results
-  L({ id: 'results-m1', card: 'results', memeRef: null, tone: 'mild', text: (s) => `${n(s.results.wins)} wins, ${n(s.results.losses)} losses, ${n(s.results.draws)} draws. Every one a lesson. Most of them painful.` }),
+  L({ id: 'results-m1', card: 'results', memeRef: null, tone: 'mild', text: (s) => `${fmtN(s.results.wins)} wins, ${fmtN(s.results.losses)} losses, ${fmtN(s.results.draws)} draws. Every one a lesson. Most of them painful.` }),
   L({ id: 'results-s1', card: 'results', memeRef: null, tone: 'spicy', text: (s) => `${s.results.winPct.toFixed(1)}% wins. The other ${(100 - s.results.winPct).toFixed(1)}% was character development.` }),
-  L({ id: 'results-u1', card: 'results', memeRef: null, tone: 'unhinged', text: (s) => `${n(s.results.losses)} losses. Each one was the Wi-Fi's fault. Obviously.` }),
+  L({ id: 'results-u1', card: 'results', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.results.losses)} losses. Each one was the Wi-Fi's fault. Obviously.` }),
   L({
     id: 'B5-s1', card: 'results', memeRef: 'B5', tone: 'spicy', priority: 0.2,
     when: (s) => s.results.drawPct >= 15, strength: (s) => ramp(s.results.drawPct, 15, 40),
@@ -155,7 +154,7 @@ export const POOL: Line[] = [
   L({
     id: 'A7-s1', card: 'results', memeRef: 'A7', tone: 'spicy', priority: 0.25,
     when: (s) => s.results.lossesOnTime >= 25, strength: (s) => ramp(s.results.lossesOnTime, 25, 400),
-    text: (s) => `Lost ${n(s.results.lossesOnTime)} games on time. Even shirtless Magnus made it to the board faster.`,
+    text: (s) => `Lost ${fmtN(s.results.lossesOnTime)} games on time. Even shirtless Magnus made it to the board faster.`,
   }),
   L({
     id: 'results-color-m1', card: 'results', memeRef: null, tone: 'mild', priority: 0.05,
@@ -167,7 +166,7 @@ export const POOL: Line[] = [
   // 6 Streaks and tilt
   L({ id: 'streaks-m1', card: 'streaks', memeRef: null, tone: 'mild', text: (s) => `Longest win streak: ${winStreak(s)}. Ride the wave.` }),
   L({ id: 'streaks-s1', card: 'streaks', memeRef: null, tone: 'spicy', text: (s) => `Best run: ${winStreak(s)} wins. Worst run: ${lossStreak(s)} losses. Balance, like all things should be.` }),
-  L({ id: 'streaks-u1', card: 'streaks', memeRef: null, tone: 'unhinged', text: (s) => `${n(s.streaks.quickRequeues)} instant requeues after a loss. Your rating watched, helpless.` }),
+  L({ id: 'streaks-u1', card: 'streaks', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.streaks.quickRequeues)} instant requeues after a loss. Your rating watched, helpless.` }),
   L({
     id: 'A5-s1', card: 'streaks', memeRef: 'A5', tone: 'spicy', priority: 0.3,
     when: (s) => winStreak(s) >= 10, strength: (s) => ramp(winStreak(s), 10, 25),
@@ -196,7 +195,7 @@ export const POOL: Line[] = [
   L({
     id: 'B16-s1', card: 'streaks', memeRef: 'B16', tone: 'spicy', priority: 0.2,
     when: (s) => s.streaks.quickRequeues >= 10, strength: (s) => ramp(s.streaks.quickRequeues, 10, 300),
-    text: (s) => `After a loss, Nimzowitsch climbed a table. You queued again within 30 seconds. ${n(s.streaks.quickRequeues)} times.`,
+    text: (s) => `After a loss, Nimzowitsch climbed a table. You queued again within 30 seconds. ${fmtN(s.streaks.quickRequeues)} times.`,
   }),
   L({
     id: 'tilt-s1', card: 'streaks', memeRef: null, tone: 'spicy', priority: 0.1,
@@ -206,8 +205,8 @@ export const POOL: Line[] = [
   }),
 
   // 7 Rating journey
-  L({ id: 'rating-m1', card: 'rating', memeRef: null, tone: 'mild', text: (s) => `Peak ${n(mainLine(s)?.peak.rating ?? 0)}. Screenshot it before it goes.` }),
-  L({ id: 'rating-u1', card: 'rating', memeRef: null, tone: 'unhinged', text: (s) => `Peak ${n(mainLine(s)?.peak.rating ?? 0)}. Frame it. Hang it. It is not coming back.` }),
+  L({ id: 'rating-m1', card: 'rating', memeRef: null, tone: 'mild', text: (s) => `Peak ${fmtN(mainLine(s)?.peak.rating ?? 0)}. Screenshot it before it goes.` }),
+  L({ id: 'rating-u1', card: 'rating', memeRef: null, tone: 'unhinged', text: (s) => `Peak ${fmtN(mainLine(s)?.peak.rating ?? 0)}. Frame it. Hang it. It is not coming back.` }),
   L({
     id: 'B3-s1', card: 'rating', memeRef: 'B3', tone: 'spicy', priority: 0.2,
     when: (s) => (mainLine(s)?.net ?? 0) >= 50, strength: (s) => ramp(mainLine(s)?.net ?? 0, 50, 300),
@@ -251,7 +250,7 @@ export const POOL: Line[] = [
   // 9 Openings
   L({
     id: 'openings-m1', card: 'openings', memeRef: null, tone: 'mild',
-    text: (s) => s.openings.topWhite ? `${s.openings.topWhite.family} as White, ${n(s.openings.topWhite.games)} times. Comfort food.` : `${s.openings.topBlack!.family} as Black, ${n(s.openings.topBlack!.games)} times. Comfort food.`,
+    text: (s) => s.openings.topWhite ? `${s.openings.topWhite.family} as White, ${fmtN(s.openings.topWhite.games)} times. Comfort food.` : `${s.openings.topBlack!.family} as Black, ${fmtN(s.openings.topBlack!.games)} times. Comfort food.`,
   }),
   L({
     id: 'openings-s1', card: 'openings', memeRef: null, tone: 'spicy',
@@ -259,7 +258,7 @@ export const POOL: Line[] = [
   }),
   L({
     id: 'openings-u1', card: 'openings', memeRef: null, tone: 'unhinged',
-    text: (s) => `${(s.openings.topWhite ?? s.openings.topBlack)!.family}, ${n((s.openings.topWhite ?? s.openings.topBlack)!.games)} times. Theory ends on move 6. So does hope.`,
+    text: (s) => `${(s.openings.topWhite ?? s.openings.topBlack)!.family}, ${fmtN((s.openings.topWhite ?? s.openings.topBlack)!.games)} times. Theory ends on move 6. So does hope.`,
   }),
   L({
     id: 'C15-s1', card: 'openings', memeRef: 'C15', tone: 'spicy', priority: 0.3,
@@ -276,13 +275,13 @@ export const POOL: Line[] = [
   L({
     id: 'sicilian-s1', card: 'openings', memeRef: null, tone: 'spicy', priority: 0.1,
     when: (s) => s.openings.topBlack?.family === 'Sicilian Defense', strength: () => 0.4,
-    text: (s) => `Sicilian as Black, ${n(s.openings.topBlack!.games)} games. You chose violence.`,
+    text: (s) => `Sicilian as Black, ${fmtN(s.openings.topBlack!.games)} games. You chose violence.`,
   }),
 
   // 15 Rivals (lines that name an opponent stay neutral; never unhinged)
-  L({ id: 'rivals-m1', card: 'rivals', memeRef: null, tone: 'mild', text: (s) => `${n(s.rivals.uniqueOpponents)} different opponents this year. A few of them, many times.` }),
-  L({ id: 'rivals-s1', card: 'rivals', memeRef: null, tone: 'spicy', text: (s) => `${n(s.rivals.uniqueOpponents)} opponents. Most of them forgot you. One of them did not.` }),
-  L({ id: 'rivals-u1', card: 'rivals', memeRef: null, tone: 'unhinged', text: (s) => `${n(s.rivals.uniqueOpponents)} opponents and you still found one to lose to on repeat.` }),
+  L({ id: 'rivals-m1', card: 'rivals', memeRef: null, tone: 'mild', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} different opponents this year. A few of them, many times.` }),
+  L({ id: 'rivals-s1', card: 'rivals', memeRef: null, tone: 'spicy', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents. Most of them forgot you. One of them did not.` }),
+  L({ id: 'rivals-u1', card: 'rivals', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents and you still found one to lose to on repeat.` }),
   L({
     id: 'D1972-s1', card: 'rivals', memeRef: 'D-1972', tone: 'spicy', priority: 0.2, namesOpponent: true,
     when: (s) => (s.rivals.nemesis?.games ?? 0) >= 10, strength: (s) => ramp(s.rivals.nemesis?.games ?? 0, 10, 50),
@@ -291,7 +290,7 @@ export const POOL: Line[] = [
 
   // 20 Summary
   L({ id: 'summary-m1', card: 'summary', memeRef: null, tone: 'mild', text: (s) => `That is a wrap on ${s.year}. See you on the board in ${s.year + 1}.` }),
-  L({ id: 'summary-u1', card: 'summary', memeRef: null, tone: 'unhinged', text: (s) => `${n(s.volume.games)} games. ${s.year + 1} is already scared.` }),
+  L({ id: 'summary-u1', card: 'summary', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.volume.games)} games. ${s.year + 1} is already scared.` }),
   L({
     id: 'B2-s1', card: 'summary', memeRef: 'B2', tone: 'spicy', priority: 0.2, strength: () => 0.3,
     text: (s) => `Your ${s.year}, in one card. Nice game. Nice dress.`,

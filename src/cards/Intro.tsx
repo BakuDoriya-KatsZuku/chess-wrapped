@@ -2,10 +2,9 @@ import type { CardProps } from '../story/types';
 import type { Speed } from '../data/types';
 import type { AccountSummary, Stats } from '../stats/types';
 import { Meme } from '../story/chrome';
+import { PLATFORM_NAME } from '../app/run';
+import { cap, delay, fmtN } from '../ui/format';
 import './Intro.css';
-
-const SITE: Record<AccountSummary['platform'], string> = { chesscom: 'Chess.com', lichess: 'Lichess' };
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The speed an account plays most: from the site-vs-site block when there are two, else the overall main speed. */
 function playsMostly(stats: Stats, a: AccountSummary): Speed | null {
@@ -17,7 +16,7 @@ function YearDigits({ year }: { year: number }) {
     <>
       <span className="cw-c-intro-year" aria-hidden="true">
         {Array.from(String(year)).map((ch, i) => (
-          <span key={i} style={{ '--delay': `${400 + i * 80}ms` } as React.CSSProperties}>{ch}</span>
+          <span key={i} style={delay(400 + i * 80)}>{ch}</span>
         ))}
       </span>
       <span className="cw-sr">{year}</span>
@@ -31,15 +30,15 @@ function AccountCard({ stats, account, index }: { stats: Stats; account: Account
   return (
     <section
       className={`cw-c-intro-acct cw-c-intro-acct--${account.platform} cw-c-intro-acct--n${index}`}
-      aria-label={`${SITE[account.platform]} account`}
+      aria-label={`${PLATFORM_NAME[account.platform]} account`}
     >
-      <p className="cw-c-intro-acct__site">{SITE[account.platform]}</p>
+      <p className="cw-c-intro-acct__site">{PLATFORM_NAME[account.platform]}</p>
       <p className={`cw-c-intro-acct__user${account.username.length > 16 ? ' is-long' : ''}`}>@{account.username}</p>
-      <p className="cw-c-intro-acct__big">{account.games.toLocaleString('en-US')}</p>
+      <p className="cw-c-intro-acct__big">{fmtN(account.games)}</p>
       <dl>
         {since != null
           ? <><dt>Member since</dt><dd>{since}</dd></>
-          : <><dt>Games in {stats.year}</dt><dd>{account.games.toLocaleString('en-US')}</dd></>}
+          : <><dt>Games in {stats.year}</dt><dd>{fmtN(account.games)}</dd></>}
         {speed && <><dt>Plays mostly</dt><dd>{cap(speed)}</dd></>}
       </dl>
     </section>
@@ -58,7 +57,7 @@ export default function IntroCard({ stats, layout, line, tone }: CardProps) {
   ].filter((f): f is string => f != null);
 
   const hello = (
-    <span className="cw-eyebrow cw-tag cw-anim-rise cw-c-intro-hi" style={{ '--delay': '300ms' } as React.CSSProperties}>
+    <span className="cw-eyebrow cw-tag cw-anim-rise cw-c-intro-hi" style={delay(300)}>
       Hi, @{name}
     </span>
   );
@@ -74,7 +73,7 @@ export default function IntroCard({ stats, layout, line, tone }: CardProps) {
         <div className="cw-c-intro-left">
           {hello}
           {hero}
-          <p className="cw-h1 cw-c-intro-lead cw-anim-rise" style={{ '--delay': '700ms' } as React.CSSProperties}>
+          <p className="cw-h1 cw-c-intro-lead cw-anim-rise" style={delay(700)}>
             was a big year on the board.
           </p>
           <Meme line={line} tone={tone} style={{ '--meme-delay': '1100ms' } as React.CSSProperties} />
@@ -103,8 +102,8 @@ export default function IntroCard({ stats, layout, line, tone }: CardProps) {
       <main className="cw-stage cw-c-intro">
         {hello}
         {hero}
-        <p className="cw-h2 cw-anim-rise" style={{ '--delay': '700ms' } as React.CSSProperties}>was a big year on the board.</p>
-        <div className="cw-c-intro-facts cw-anim-rise" style={{ '--delay': '800ms' } as React.CSSProperties}>
+        <p className="cw-h2 cw-anim-rise" style={delay(700)}>was a big year on the board.</p>
+        <div className="cw-c-intro-facts cw-anim-rise" style={delay(800)}>
           {facts.map((f) => <span key={f} className="cw-c-intro-fact">{f}</span>)}
         </div>
         <Meme line={line} tone={tone} style={{ '--meme-delay': '1100ms' } as React.CSSProperties} />

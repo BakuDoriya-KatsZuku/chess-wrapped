@@ -1,5 +1,6 @@
 import type { AccountSummary, Tone } from '../stats/types';
 import type { Layout } from './types';
+import { PLATFORM_NAME } from '../app/run';
 
 /** Story progress bar. n is 1-based; bonusPositions get the thin outline. */
 export function Progress({ n, total, bonusPositions, paused }: {
@@ -95,7 +96,7 @@ export function Accounts({ accounts }: { accounts: AccountSummary[] }) {
         <span key={a.platform} className={`cw-acct cw-acct--${a.platform}`}>
           <span className="cw-acct__site">
             <span className="cw-chip__dot" aria-hidden="true" />
-            {a.platform === 'chesscom' ? 'Chess.com' : 'Lichess'}
+            {PLATFORM_NAME[a.platform]}
           </span>
           <span className="cw-acct__user" title={`@${a.username}`}>@{a.username}</span>
         </span>

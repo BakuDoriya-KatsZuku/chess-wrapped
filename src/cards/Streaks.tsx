@@ -3,7 +3,7 @@ import type { CardProps } from '../story/types';
 import type { Streak } from '../stats/types';
 import { Meme } from '../story/chrome';
 import { Hero } from './kit';
-import { delay, fmtN, fmtRange } from './format';
+import { delay, fmtN, fmtRange } from '../ui/format';
 import './kit.css';
 import './Streaks.css';
 

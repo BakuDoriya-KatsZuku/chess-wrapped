@@ -7,6 +7,8 @@ import type { Tone } from '../stats/types';
 import { Frame, useLayout } from '../story/Frame';
 import { CloseIcon, Meme, Wordmark } from '../story/chrome';
 import { Board } from '../ui/Board';
+import { fmtN } from '../ui/format';
+import { useReducedMotion } from '../ui/useReducedMotion';
 import './shared.css';
 import './Loader.css';
 
@@ -40,18 +42,6 @@ function storedTone(): Tone {
   } catch {
     return 'spicy';
   }
-}
-
-function useReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return reduced;
 }
 
 interface Snap {
@@ -150,7 +140,7 @@ function overallFraction(phase: LoaderPhase, progress: LoaderProps['progress'], 
 function progressText(p: FetchProgress): string {
   const site = PLATFORM_NAME[p.platform];
   if (/games$/.test(p.label) || p.games === 0) return `${site}: ${p.label}`;
-  return `${site}: ${p.label} - ${p.games.toLocaleString('en-US')} games`;
+  return `${site}: ${p.label} - ${fmtN(p.games)} games`;
 }
 
 const SITE_CLASS: Record<Platform, string> = { chesscom: 'cw-ld-pill--cc', lichess: 'cw-ld-pill--li' };

@@ -2,9 +2,9 @@ import type { CSSProperties } from 'react';
 import type { CardProps } from '../story/types';
 import { Meme } from '../story/chrome';
 import { Odometer } from '../ui/Odometer';
+import { delay, fmtN } from '../ui/format';
 import './Results.css';
 
-const fmt = (n: number) => n.toLocaleString('en-US');
 const pct1 = (n: number) => `${n.toFixed(1)}%`;
 const RADIUS = 95;
 const CIRC = 2 * Math.PI * RADIUS;
@@ -14,9 +14,9 @@ export default function ResultsCard({ stats, layout, line, tone }: CardProps) {
   const settled = r.wins + r.losses + r.draws;
   const diff = r.wins - r.losses;
   const diffText = diff > 0
-    ? `${fmt(diff)} more than your losses.`
-    : diff < 0 ? `${fmt(-diff)} fewer than your losses.` : 'Exactly as many as your losses.';
-  const heroText = fmt(r.wins);
+    ? `${fmtN(diff)} more than your losses.`
+    : diff < 0 ? `${fmtN(-diff)} fewer than your losses.` : 'Exactly as many as your losses.';
+  const heroText = fmtN(r.wins);
 
   const outcomes = [
     { key: 'win', label: 'Wins', n: r.wins, pct: r.winPct },
@@ -38,7 +38,6 @@ export default function ResultsCard({ stats, layout, line, tone }: CardProps) {
   ];
   const better = r.winPctWhite === r.winPctBlack ? null : r.winPctWhite > r.winPctBlack ? 'w' : 'b';
 
-  const rise = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties;
   const tag = <span className="cw-eyebrow cw-tag cw-anim-rise">Results</span>;
   const hero = (
     <h1 className="cw-hero cw-c-results-hero" data-len={Math.min(heroText.length, 7)} tabIndex={-1}>
@@ -87,13 +86,13 @@ export default function ResultsCard({ stats, layout, line, tone }: CardProps) {
           <div className="cw-c-results-col cw-c-results-col--left">
             {tag}
             {hero}
-            <p className="cw-h2 cw-anim-rise" style={rise(200)}>{headline}</p>
+            <p className="cw-h2 cw-anim-rise" style={delay(200)}>{headline}</p>
             {meme}
           </div>
           <div className="cw-c-results-col cw-c-results-col--right">
-            <section className="cw-sticker cw-c-results-panel cw-anim-rise" style={rise(200)} aria-label="Wins, losses and draws">
+            <section className="cw-sticker cw-c-results-panel cw-anim-rise" style={delay(200)} aria-label="Wins, losses and draws">
               <div className="cw-c-results-head">
-                <h2>{fmt(settled)} {settled === 1 ? 'game' : 'games'}, settled</h2>
+                <h2>{fmtN(settled)} {settled === 1 ? 'game' : 'games'}, settled</h2>
                 <p>{stats.accounts.length > 1 ? 'Chess.com + Lichess' : stats.accounts[0]?.platform === 'lichess' ? 'Lichess' : 'Chess.com'}</p>
               </div>
               <div className="cw-c-results-donut-wrap">
@@ -123,13 +122,13 @@ export default function ResultsCard({ stats, layout, line, tone }: CardProps) {
                 <ul className="cw-c-results-leg">
                   {outcomes.map((o) => (
                     <li key={o.key} className={o === topOutcome ? 'is-top' : ''}>
-                      <i className={`is-${o.key}`} /><span>{o.label}</span><b>{fmt(o.n)}</b><em>{pct1(o.pct)}</em>
+                      <i className={`is-${o.key}`} /><span>{o.label}</span><b>{fmtN(o.n)}</b><em>{pct1(o.pct)}</em>
                     </li>
                   ))}
                 </ul>
               </div>
             </section>
-            <section className="cw-sticker cw-c-results-panel cw-anim-rise" style={rise(400)} aria-label="Win rate by color and how wins end">
+            <section className="cw-sticker cw-c-results-panel cw-anim-rise" style={delay(400)} aria-label="Win rate by color and how wins end">
               <div className="cw-c-results-detail">
                 <div>
                   <div className="cw-c-results-head"><h2>Win % by color</h2></div>
@@ -155,8 +154,8 @@ export default function ResultsCard({ stats, layout, line, tone }: CardProps) {
       <main className="cw-stage cw-c-results">
         {tag}
         {hero}
-        <p className="cw-h2 cw-anim-rise" style={rise(200)}>{headline}</p>
-        <section className="cw-sticker cw-c-results-panel cw-c-results-panel--tight cw-anim-rise" style={rise(300)} aria-label="Wins, losses and draws">
+        <p className="cw-h2 cw-anim-rise" style={delay(200)}>{headline}</p>
+        <section className="cw-sticker cw-c-results-panel cw-c-results-panel--tight cw-anim-rise" style={delay(300)} aria-label="Wins, losses and draws">
           <div
             className="cw-c-results-wld"
             role="img"
@@ -172,15 +171,15 @@ export default function ResultsCard({ stats, layout, line, tone }: CardProps) {
             {outcomes.map((o) => (
               <div key={o.key}>
                 <small><i className={`is-${o.key}`} />{o.label}</small>
-                <b>{fmt(o.n)}</b>
+                <b>{fmtN(o.n)}</b>
                 <em>{pct1(o.pct)}</em>
               </div>
             ))}
           </div>
         </section>
-        <div className="cw-anim-rise" style={rise(400)}>{sidesBlock}</div>
+        <div className="cw-anim-rise" style={delay(400)}>{sidesBlock}</div>
         {endsBar && (
-          <section className="cw-sticker cw-c-results-panel cw-c-results-panel--tight cw-anim-rise" style={rise(500)} aria-label="How your wins end">
+          <section className="cw-sticker cw-c-results-panel cw-c-results-panel--tight cw-anim-rise" style={delay(500)} aria-label="How your wins end">
             <div className="cw-c-results-head cw-c-results-head--tight"><h2>How your wins end</h2></div>
             {endsBar}
           </section>

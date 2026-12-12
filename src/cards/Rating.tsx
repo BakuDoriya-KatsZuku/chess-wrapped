@@ -4,7 +4,8 @@ import type { RatingLine, Stats } from '../stats/types';
 import { Meme } from '../story/chrome';
 import { monthName, monthShort } from '../data/year';
 import { Hero } from './kit';
-import { PLATFORM_NAME, delay, fmtDay, fmtSigned } from './format';
+import { PLATFORM_NAME } from '../app/run';
+import { delay, fmtDay, fmtSigned } from '../ui/format';
 import './kit.css';
 import './Rating.css';
 

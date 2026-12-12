@@ -5,8 +5,8 @@ import type { OpeningStat } from '../stats/types';
 import { Meme } from '../story/chrome';
 import data from '../data/openings.json';
 import { familyFromName } from '../data/openings';
-import { Odo } from './kit';
-import { delay, fmtN } from './format';
+import { Odometer } from '../ui/Odometer';
+import { delay, fmtN } from '../ui/format';
 import './kit.css';
 import './Openings.css';
 
@@ -131,8 +131,7 @@ export default function OpeningsCard({ stats, layout, line, tone }: CardProps) {
   const hero = (
     <div className="cw-c-openings-heroRow">
       <p className="cw-hero cwb-hero cw-c-openings-hero" tabIndex={-1} style={{ '--k': heroScale } as CSSProperties}>
-        <Odo text={heroText} />
-        <span className="cw-sr">{heroText}</span>
+        <Odometer value={heroText} />
       </p>
       <p className="cw-c-openings-heroSide">{heroSide}</p>
     </div>

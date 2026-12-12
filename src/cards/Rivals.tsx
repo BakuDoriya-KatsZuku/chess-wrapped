@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react';
 import type { CardProps } from '../story/types';
 import type { OpponentRecord } from '../stats/types';
+import { PLATFORM_NAME } from '../app/run';
 import { Meme } from '../story/chrome';
-import { delay, fmtN, keepKeys } from './format';
+import { delay, fmtN, keepKeys } from '../ui/format';
 import './kit.css';
 import './Rivals.css';
 
@@ -90,7 +91,7 @@ export default function RivalsCard({ stats, layout, line, tone }: CardProps) {
         target="_blank"
         rel="noopener noreferrer"
         onKeyDown={keepKeys}
-        aria-label={`Rematch @${nemesis.name} in 2027: open their ${nemesis.platform === 'chesscom' ? 'Chess.com' : 'Lichess'} profile in a new tab`}
+        aria-label={`Rematch @${nemesis.name} in 2027: open their ${PLATFORM_NAME[nemesis.platform]} profile in a new tab`}
       >
         <Swords />
         <span>Rematch in 2027?</span>

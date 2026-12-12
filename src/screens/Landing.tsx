@@ -5,6 +5,7 @@ import type { Tone } from '../stats/types';
 import { Frame, useLayout } from '../story/Frame';
 import { BonusTag, Meme, Wordmark } from '../story/chrome';
 import { validateUsername } from '../app/run';
+import { delay } from '../ui/format';
 import './shared.css';
 import './Landing.css';
 
@@ -249,7 +250,7 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
         <div className="cw-deco cw-checker cw-lp-checks" aria-hidden="true" />
         <main className="cw-stage">
           {intro}
-          <div className="cw-anim-rise" style={{ '--delay': '150ms' } as CSSProperties}>{form}</div>
+          <div className="cw-anim-rise" style={delay(150)}>{form}</div>
         </main>
       </Frame>
     );
@@ -263,7 +264,7 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
       <main className="cw-stage">
         <div className="cw-lp-left">
           {intro}
-          <div className="cw-anim-rise" style={{ '--delay': '150ms' } as CSSProperties}>{form}</div>
+          <div className="cw-anim-rise" style={delay(150)}>{form}</div>
         </div>
         <div className="cw-lp-fan">
           <div className="cw-lp-minis" role="img" aria-label="Preview of story cards">

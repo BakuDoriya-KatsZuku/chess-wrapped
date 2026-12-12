@@ -3,7 +3,8 @@ import type { CardProps } from '../story/types';
 import type { Tone } from '../stats/types';
 import { Meme } from '../story/chrome';
 import { useStoryActions } from '../story/actions';
-import { PLATFORM_NAME, delay, fmtN, keepKeys } from './format';
+import { PLATFORM_NAME } from '../app/run';
+import { delay, fmtN, keepKeys } from '../ui/format';
 import './kit.css';
 import './Summary.css';
 

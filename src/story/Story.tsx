@@ -3,6 +3,7 @@ import type { Stats, Tone } from '../stats/types';
 import { Frame, useLayout } from './Frame';
 import { Accounts, ArrowIcon, FooterHint, Header, Progress } from './chrome';
 import type { CardDef } from './types';
+import { useReducedMotion } from '../ui/useReducedMotion';
 
 const CARD_MS = 7000;
 const HOLD_MS = 250;
@@ -19,25 +20,12 @@ export interface StoryProps {
   startAt?: number;
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return reduced;
-}
-
 export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0 }: StoryProps) {
   const layout = useLayout();
   const [index, setIndex] = useState(startAt);
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const reduced = usePrefersReducedMotion();
+  const reduced = useReducedMotion();
   const remaining = useRef(CARD_MS);
   const startedAt = useRef(0);
   const holdTimer = useRef<number | null>(null);

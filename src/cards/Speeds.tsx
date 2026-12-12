@@ -3,10 +3,8 @@ import type { CardProps } from '../story/types';
 import { SPEEDS, type Speed } from '../data/types';
 import { Meme } from '../story/chrome';
 import { Odometer } from '../ui/Odometer';
+import { cap, delay, fmtN } from '../ui/format';
 import './Speeds.css';
-
-const fmt = (n: number) => n.toLocaleString('en-US');
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const HINT: Record<Speed, string> = {
   bullet: 'under 3 min',
@@ -47,7 +45,6 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
   const maxN = Math.max(1, ...rows.map((r) => r.n));
   const topPct = pctOf(counts[top] ?? 0, total);
 
-  const rise = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties;
   const barLabel = `Share of games: ${used.map((r) => `${r.speed} ${pctLabel(r.n, total)}`).join(', ')}`;
   const headline = `of your games were ${top}.${second ? ` ${cap(second.speed)} came second.` : ''}`;
 
@@ -85,7 +82,7 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
               <i className={`is-${r.speed}`} style={{ '--w': r.n / maxN } as CSSProperties} />
             </span>
           )}
-          <span className="cw-c-speeds-num">{fmt(r.n)}</span>
+          <span className="cw-c-speeds-num">{fmtN(r.n)}</span>
           <span className="cw-c-speeds-pct">{pctLabel(r.n, total)}</span>
         </li>
       ))}
@@ -102,14 +99,14 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
           <div className="cw-c-speeds-col cw-c-speeds-col--left">
             {tag}
             {hero}
-            <p className="cw-h2 cw-anim-rise" style={rise(200)}>{headline}</p>
-            <p className="cw-c-speeds-sub cw-anim-rise" style={rise(300)}>
-              {fmt(total)} games across {used.length} {used.length === 1 ? 'speed' : 'speeds'}.
+            <p className="cw-h2 cw-anim-rise" style={delay(200)}>{headline}</p>
+            <p className="cw-c-speeds-sub cw-anim-rise" style={delay(300)}>
+              {fmtN(total)} games across {used.length} {used.length === 1 ? 'speed' : 'speeds'}.
             </p>
             {meme}
           </div>
           <div className="cw-c-speeds-col">
-            <section className="cw-sticker cw-c-speeds-panel cw-c-speeds-panel--wide cw-anim-rise" style={rise(200)} aria-label="Games per time control">
+            <section className="cw-sticker cw-c-speeds-panel cw-c-speeds-panel--wide cw-anim-rise" style={delay(200)} aria-label="Games per time control">
               <div className="cw-c-speeds-head">
                 <h2>Games per speed</h2>
                 <p>{stats.accounts.length > 1 ? 'Chess.com + Lichess' : stats.accounts[0]?.platform === 'lichess' ? 'Lichess' : 'Chess.com'}</p>
@@ -137,8 +134,8 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
           </span>
         )}
       </div>
-      <p className="cw-h2 cw-anim-rise" style={rise(200)}>{headline}</p>
-      <section className="cw-sticker cw-c-speeds-panel cw-anim-rise" style={rise(300)} aria-label="Games per time control">
+      <p className="cw-h2 cw-anim-rise" style={delay(200)}>{headline}</p>
+      <section className="cw-sticker cw-c-speeds-panel cw-anim-rise" style={delay(300)} aria-label="Games per time control">
         {bar}
         {list(false)}
       </section>

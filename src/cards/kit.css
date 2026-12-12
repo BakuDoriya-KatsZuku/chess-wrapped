@@ -24,14 +24,6 @@
 /* Long usernames and opening names wrap instead of overflowing. */
 .cwb-wrap { min-width: 0; overflow-wrap: anywhere; }
 
-/* Reduced motion: the shell adds cw-reduced from the same media query; jump to the final state. */
-.cw-reduced.cw-card-streaks *, .cw-reduced.cw-card-rating *, .cw-reduced.cw-card-giant *,
-.cw-reduced.cw-card-openings *, .cw-reduced.cw-card-rivals *, .cw-reduced.cw-card-summary * {
-  animation-duration: 1ms !important;
-  animation-delay: 0ms !important;
-  transition-duration: 1ms !important;
-}
-
 /* Offset-shadow pill button (same recipe as the design's summary buttons). Works on <button> and <a>. */
 .cwb-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--cw-space-2); min-height: 48px; padding: 0 var(--cw-space-4); border-radius: var(--cw-radius-pill); border: 2px solid var(--cw-ink); font: 700 var(--cw-text-body)/1 var(--cw-font-body); text-decoration: none; cursor: pointer; white-space: nowrap; position: relative; transition: transform var(--cw-dur-fast) var(--cw-ease-pop), box-shadow var(--cw-dur-fast) var(--cw-ease-out); }
 .cwb-btn svg { width: 20px; height: 20px; flex: none; }

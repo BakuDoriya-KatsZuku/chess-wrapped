@@ -11,7 +11,7 @@ const PREFERRED_BONUS = 0.2;
 const BAND = 0.1;
 
 /** FNV-1a 32-bit hash. */
-export function hash(text: string): number {
+function hash(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

@@ -1,15 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { CardProps } from '../story/types';
-import type { Platform } from '../data/types';
 import type { Stats } from '../stats/types';
 import { BonusTag, Meme } from '../story/chrome';
+import { PLATFORM_NAME } from '../app/run';
+import { cap, fmtN } from '../ui/format';
 import './Versus.css';
 
 type Side = NonNullable<Stats['versus']>['sides'][number];
-
-const SITE: Record<Platform, string> = { chesscom: 'Chess.com', lichess: 'Lichess' };
-const fmt = (n: number) => n.toLocaleString('en-US');
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** 0 or 1 for the higher number, -1 on a tie. */
 function higher(a: number, b: number): 0 | 1 | -1 {
@@ -24,7 +21,7 @@ interface Row {
 
 function buildRows(a: Side, b: Side): Row[] {
   const rows: Row[] = [
-    { label: 'Games', cells: [fmt(a.games), fmt(b.games)], win: higher(a.games, b.games) },
+    { label: 'Games', cells: [fmtN(a.games), fmtN(b.games)], win: higher(a.games, b.games) },
     { label: 'Win %', cells: [`${a.winPct.toFixed(1)}%`, `${b.winPct.toFixed(1)}%`], win: higher(a.winPct, b.winPct) },
   ];
   if (a.peak || b.peak) {
@@ -55,7 +52,7 @@ export default function VersusCard({ stats, layout, line, tone }: CardProps) {
 
   const lead = b.share > a.share ? b : a;
   const rows = buildRows(a, b);
-  const splitLabel = `${a.share}% of games on ${SITE[a.platform]}, ${b.share}% on ${SITE[b.platform]}`;
+  const splitLabel = `${a.share}% of games on ${PLATFORM_NAME[a.platform]}, ${b.share}% on ${PLATFORM_NAME[b.platform]}`;
 
   const tags = (
     <div className="cw-tagrow">
@@ -64,13 +61,13 @@ export default function VersusCard({ stats, layout, line, tone }: CardProps) {
     </div>
   );
   const hero = <h1 className="cw-hero cw-c-versus-hero" tabIndex={-1}>{lead.share}%</h1>;
-  const headline = `of your games were on ${SITE[lead.platform]}.`;
+  const headline = `of your games were on ${PLATFORM_NAME[lead.platform]}.`;
   const split = (
     <div className="cw-c-versus-split" role="img" aria-label={splitLabel}>
       <div className="cw-c-versus-split__bar">
         {[a, b].map((s, i) => (
           <i key={s.platform} className={`is-${s.platform}`} style={{ width: `${s.share}%` }}>
-            {i === 0 ? `${SITE[s.platform]} ${s.share}%` : `${s.share}%`}
+            {i === 0 ? `${PLATFORM_NAME[s.platform]} ${s.share}%` : `${s.share}%`}
           </i>
         ))}
       </div>
@@ -97,9 +94,9 @@ export default function VersusCard({ stats, layout, line, tone }: CardProps) {
           <div className="cw-c-versus-duo">
             {[a, b].map((s, i) => {
               return (
-                <section key={s.platform} className={`cw-c-versus-side cw-c-versus-side--${s.platform}`} aria-label={SITE[s.platform]}>
-                  <p className="cw-c-versus-side__site">{SITE[s.platform]}</p>
-                  <p className="cw-c-versus-side__big">{fmt(s.games)}</p>
+                <section key={s.platform} className={`cw-c-versus-side cw-c-versus-side--${s.platform}`} aria-label={PLATFORM_NAME[s.platform]}>
+                  <p className="cw-c-versus-side__site">{PLATFORM_NAME[s.platform]}</p>
+                  <p className="cw-c-versus-side__big">{fmtN(s.games)}</p>
                   <p className="cw-c-versus-side__cap">games &middot; @{s.username}</p>
                   <dl>
                     {rows.slice(1).map((row) => (
@@ -119,7 +116,7 @@ export default function VersusCard({ stats, layout, line, tone }: CardProps) {
               <b>+{gap}</b>
               <p>
                 <strong>Same you, different rating pools.</strong>
-                Your {SITE[hi.platform]} {pa.speed} peak ({hi.peak?.rating}) sits {gap} above your {SITE[lo.platform]} peak ({lo.peak?.rating}).
+                Your {PLATFORM_NAME[hi.platform]} {pa.speed} peak ({hi.peak?.rating}) sits {gap} above your {PLATFORM_NAME[lo.platform]} peak ({lo.peak?.rating}).
                 The two sites rate on different scales.
               </p>
             </section>
@@ -139,12 +136,12 @@ export default function VersusCard({ stats, layout, line, tone }: CardProps) {
         {split}
         <div className="cw-sticker cw-c-versus-cmp">
           <table>
-            <caption className="cw-sr">{SITE[a.platform]} versus {SITE[b.platform]} in {stats.year}. Highlighted: the better number.</caption>
+            <caption className="cw-sr">{PLATFORM_NAME[a.platform]} versus {PLATFORM_NAME[b.platform]} in {stats.year}. Highlighted: the better number.</caption>
             <thead>
               <tr>
                 <th scope="col"><span className="cw-sr">Stat</span></th>
-                <th scope="col" className={`is-${a.platform}`}>{SITE[a.platform]}</th>
-                <th scope="col" className={`is-${b.platform}`}>{SITE[b.platform]}</th>
+                <th scope="col" className={`is-${a.platform}`}>{PLATFORM_NAME[a.platform]}</th>
+                <th scope="col" className={`is-${b.platform}`}>{PLATFORM_NAME[b.platform]}</th>
               </tr>
             </thead>
             <tbody>

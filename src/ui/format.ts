@@ -1,9 +1,12 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { monthShort } from '../data/year';
 
-/** Small helpers shared by the Streaks, Rating, Giant, Openings, Rivals and Summary cards. */
+/** Formatting and small UI helpers shared by the cards, screens and meme lines. */
 
 export const fmtN = (n: number) => n.toLocaleString('en-US');
+
+/** "blitz" -> "Blitz". */
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "Oct 18" in the viewer's local time zone. */
 export function fmtDay(ms: number): string {
@@ -40,4 +43,3 @@ export function keepKeys(e: KeyboardEvent) {
   if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
 }
 
-export const PLATFORM_NAME = { chesscom: 'Chess.com', lichess: 'Lichess' } as const;

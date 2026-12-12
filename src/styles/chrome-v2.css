@@ -1,0 +1,176 @@
+/* Chess Wrapped v2 - chrome ADDITIONS (owner: v2-entry). Depends on tokens.css + chrome.css.
+   Inline order in every v2 file, inside ONE <style> block:
+     1. shared/tokens.css   2. shared/chrome.css   3. shared/chrome-v2.css (this file)   4. card CSS
+   Markup lives in chrome-v2-snippet.html. This file only adds to chrome.css; nothing in
+   tokens.css or chrome.css changes.
+
+   What v2 adds:
+   A. 23-segment progress bar (tighter gaps; same .cw-seg classes as v1).
+   B. Header with three actions: share (new, round filled dot), pause, close.
+      Mobile wordmark drops to 12px so 3 x 44px buttons fit in 390px.
+   C. Meme sticker (.cw-meme): tilted paper sticker, ink outline, offset shadow, tone tag
+      (.cw-meme__tag--spicy default; --mild and --unhinged exist for the tone selector).
+   D. Dual platform accounts (.cw-accts > .cw-acct): both accounts at the bottom.
+      Mobile = two compact two-line chips side by side; desktop = two one-line chips in the footer.
+   E. BONUS tag (.cw-bonus) for conditional cards C1, C2, C3, next to the card's .cw-tag.
+
+   Token gaps (no new hex values): border width 2px / 1.5px and the 12px tag size have no
+   dedicated token (12px is the minimum text size allowed). */
+
+/* ---------- A. 23-segment progress ---------- */
+.cw-frame--mobile .cw-progress  { gap: 3px; }
+.cw-frame--desktop .cw-progress { gap: 6px; }
+
+/* ---------- B. Header: share + pause + close ---------- */
+.cw-frame--mobile .cw-header__actions { gap: 0; }          /* 3 x 44px touch targets, edge to edge */
+.cw-frame--mobile .cw-wordmark {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  padding: 6px 10px;
+  gap: 6px;
+}
+.cw-frame--mobile .cw-wordmark__mark { width: 13px; height: 13px; }
+
+/* Share: same 44/48px target as pause/close, with a filled round dot so it reads as an action */
+.cw-share__dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-btn-bg);
+  color: var(--cw-btn-fg);
+  transition: transform var(--cw-dur-fast) var(--cw-ease-pop);
+}
+.cw-share__dot svg { width: 16px; height: 16px; }
+.cw-frame--desktop .cw-share__dot { width: 36px; height: 36px; }
+.cw-frame--desktop .cw-share__dot svg { width: 18px; height: 18px; }
+.cw-iconbtn--share:hover { background: transparent; }
+.cw-iconbtn--share:hover .cw-share__dot { transform: scale(1.08) rotate(-6deg); }
+.cw-iconbtn--share:active .cw-share__dot { transform: scale(0.94); }
+
+/* ---------- C. Meme sticker ---------- */
+.cw-meme {
+  --r: -2deg;
+  position: relative;
+  align-self: flex-start;
+  justify-self: start;
+  max-width: 100%;
+  margin: 12px 0 0;                         /* room for the tone tag that overlaps the top edge */
+  padding: 18px var(--cw-space-4) 14px;
+  background: var(--cw-paper);
+  color: var(--cw-ink);
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-sm);
+  box-shadow: 4px 4px 0 var(--cw-ink);
+  font-family: var(--cw-font-body);
+  font-weight: 700;
+  font-size: var(--cw-text-body);
+  line-height: 1.35;
+  transform: rotate(var(--r));
+  animation: cw-meme-slap var(--cw-dur-med) var(--cw-ease-pop) var(--meme-delay, 900ms) both;
+}
+.cw-meme--tilt-r { --r: 1.5deg; }
+.cw-frame--desktop .cw-meme {
+  margin-top: var(--cw-space-4);
+  padding: var(--cw-space-5) var(--cw-space-5) 18px;
+  font-size: var(--cw-text-h3);
+  box-shadow: var(--cw-shadow-pop);
+  border-radius: var(--cw-radius-md);
+}
+.cw-meme__line { margin: 0; }
+.cw-meme__tag {
+  position: absolute;
+  top: -13px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-pill);
+  font-family: var(--cw-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(3deg);
+  white-space: nowrap;
+}
+.cw-meme__tag svg { width: 12px; height: 12px; }
+.cw-meme__tag--spicy    { background: var(--cw-red);  color: var(--cw-ink); }    /* 5.4:1 */
+.cw-meme__tag--mild     { background: var(--cw-lime); color: var(--cw-ink); }
+.cw-meme__tag--unhinged { background: var(--cw-ink);  color: var(--cw-paper); border-color: var(--cw-paper); }
+.cw-frame--desktop .cw-meme__tag { top: -14px; left: var(--cw-space-5); height: 28px; padding: 0 12px 0 10px; }
+.cw-frame--desktop .cw-meme__tag svg { width: 14px; height: 14px; }
+.cw-meme mark { background: none; color: inherit; box-shadow: inset 0 -0.45em 0 var(--cw-lime); }  /* highlight one number */
+
+@keyframes cw-meme-slap {
+  from { opacity: 0; transform: scale(1.35) rotate(calc(var(--r) - 8deg)); }
+  70%  { opacity: 1; }
+}
+
+/* ---------- D. Dual platform accounts ---------- */
+.cw-accts { display: flex; align-items: center; gap: var(--cw-space-2); }
+.cw-acct {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cw-space-2);
+  padding: var(--cw-space-1) 10px;
+  border-radius: var(--cw-radius-pill);
+  color: var(--cw-ink);
+  box-shadow: inset 0 0 0 1.5px var(--cw-ink);
+  font-size: var(--cw-text-caption);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cw-acct--chesscom { background: var(--cw-chesscom); }
+.cw-acct--lichess  { background: var(--cw-lichess); }
+.cw-acct__site { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.cw-acct__user { font-weight: 600; }
+.cw-acct__site + .cw-acct__user { padding-left: var(--cw-space-2); border-left: 1.5px solid color-mix(in srgb, var(--cw-ink) 35%, transparent); }
+
+/* Mobile: two-line chips side by side (fits 358px) */
+.cw-frame--mobile .cw-acct {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 5px 12px 5px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.cw-frame--mobile .cw-acct__site + .cw-acct__user { padding-left: 0; border-left: 0; }
+
+/* ---------- E. BONUS tag ---------- */
+.cw-tagrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--cw-space-2); align-self: flex-start; justify-self: start; }
+.cw-bonus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-yellow);
+  color: var(--cw-ink);
+  box-shadow: 3px 3px 0 var(--cw-ink);
+  font-family: var(--cw-font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+}
+.cw-bonus svg { width: 14px; height: 14px; }
+.cw-frame--desktop .cw-bonus { height: 34px; padding: 0 14px 0 10px; font-size: var(--cw-text-caption); }
+.cw-frame--desktop .cw-bonus svg { width: 16px; height: 16px; }
+/* Optional: mark bonus positions in the progress bar (C1 = 3, C2 = 12, C3 = 21) */
+.cw-seg--bonus { box-shadow: inset 0 0 0 1px var(--cw-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-meme { animation: none !important; }
+}

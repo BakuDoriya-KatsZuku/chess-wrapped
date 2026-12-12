@@ -1,0 +1,49 @@
+/* Card 14: game to learn from. Ported from v2-{mobile,desktop}-14-learn.html. Classes prefixed cw-c-learn-. */
+/* Mobile: the tap zones sit above the stage. The board and buttons (cwb-live) get the taps; the rest falls through. */
+.cw-frame--mobile.cw-card-learn .cw-stage { z-index: 5; pointer-events: none; }
+
+.cw-frame--mobile .cw-stage.cw-c-learn { gap: var(--cw-space-3); }
+.cw-c-learn-l { gap: var(--cw-space-5); align-self: center; }
+.cw-c-learn-r { display: flex; flex-direction: row; gap: var(--cw-space-5); align-items: center; min-width: 0; }
+.cw-frame--desktop .cw-stage.cw-c-learn { grid-template-columns: 9fr 13fr; }
+
+.cw-c-learn-herorow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cw-space-2) var(--cw-space-4); min-width: 0; }
+.cw-frame--mobile .cw-c-learn-herorow .cw-hero { font-size: 64px; }
+.cw-c-learn-herosd { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-h3); line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cw-frame--mobile .cw-c-learn-herosd { flex: 1; min-width: 0; font-size: 17px; }
+.cw-frame--desktop .cw-c-learn-herosd { font-size: var(--cw-fs-h2); font-weight: 900; letter-spacing: var(--cw-tracking-tight); line-height: 1.05; }
+
+.cw-c-learn-prompt { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--cw-paper); color: var(--cw-ink); border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-md); box-shadow: var(--cw-shadow-pop); }
+.cw-c-learn-kicker { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.cw-c-learn-q { margin: 0; font-family: var(--cw-font-display); font-weight: 900; font-size: var(--cw-text-body); line-height: 1.15; }
+.cw-c-learn-meta { margin: 2px 0 0; font-size: var(--cw-text-caption); font-weight: 600; line-height: 1.35; color: var(--cw-muted-on-light); }
+
+.cw-c-learn-boardrow { display: flex; justify-content: center; }
+.cw-c-learn-boardwrap { position: relative; display: inline-block; flex: none; padding: 6px; background: var(--cw-ink); border-radius: var(--cw-radius-md); box-shadow: 6px 6px 0 var(--cw-paper); line-height: 0; animation: cw-pop var(--cw-dur-slow) var(--cw-ease-pop) 200ms both; }
+.cw-frame--desktop .cw-c-learn-boardwrap { padding: 8px; box-shadow: 8px 8px 0 var(--cw-paper); }
+.cw-c-learn-badge { position: absolute; z-index: 5; left: -12px; top: -16px; display: inline-flex; padding: 6px 12px; border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-pill); background: var(--cw-pink); color: var(--cw-ink); box-shadow: 3px 3px 0 var(--cw-ink); font: 900 12px/1.1 var(--cw-font-display); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; --r: -6deg; transform: rotate(-6deg); animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 700ms both; pointer-events: none; }
+.cw-frame--desktop .cw-c-learn-badge { left: -20px; top: -20px; font-size: var(--cw-text-caption); }
+
+.cw-c-learn-actions { display: flex; gap: 8px; }
+.cw-c-learn-actions .cwb-btn { flex: 1; padding: 0 12px; font-size: var(--cw-text-caption); }
+.cw-c-learn-actions .cwb-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.cw-c-learn-actions--done .cwb-btn { flex: 0 1 auto; margin: 0 auto; }
+.cw-frame--desktop .cw-c-learn-actions { flex-direction: column; }
+.cw-frame--desktop .cw-c-learn-actions .cwb-btn { font-size: var(--cw-text-body); }
+.cw-c-learn-msg { margin: 0; padding: var(--cw-space-2) var(--cw-space-3); border-radius: var(--cw-radius-sm); background: var(--cw-glass); font: 700 var(--cw-text-caption)/1.35 var(--cw-font-body); }
+.cw-c-learn-msg.is-good { background: var(--cw-lime); color: var(--cw-ink); }
+.cw-c-learn-side .cw-c-learn-msg { background: color-mix(in srgb, var(--cw-ink) 8%, transparent); }
+.cw-c-learn-side .cw-c-learn-msg.is-good { background: var(--cw-lime); }
+
+.cw-c-learn-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.cw-c-learn-chip { display: inline-flex; max-width: 100%; padding: 5px 10px; border-radius: var(--cw-radius-pill); background: var(--cw-ink); color: var(--cw-paper); font-size: var(--cw-text-caption); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cw-c-learn-side { width: 272px; flex: none; display: flex; flex-direction: column; gap: var(--cw-space-4); padding: var(--cw-space-5); background: var(--cw-paper); color: var(--cw-ink); border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-md); box-shadow: var(--cw-shadow-pop); }
+.cw-frame--desktop .cw-c-learn-q { font-size: var(--cw-text-h3); }
+.cw-c-learn-body { margin: 0; font-size: var(--cw-text-body); font-weight: 500; line-height: 1.45; }
+.cw-c-learn-evals { display: flex; align-items: flex-end; gap: 10px; }
+.cw-c-learn-ev { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--cw-text-caption); }
+.cw-c-learn-evbar { position: relative; width: 34px; height: 96px; border-radius: 6px; background: var(--cw-ink); border: 2px solid var(--cw-ink); overflow: hidden; }
+.cw-c-learn-evbar i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); background: var(--cw-paper); transform-origin: bottom; animation: cw-grow-y var(--cw-dur-slow) var(--cw-ease-out) var(--delay, 600ms) both; }
+.cw-c-learn-evbar::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; background: var(--cw-red); }
+.cw-c-learn-evarrow { font-family: var(--cw-font-display); font-weight: 900; font-size: var(--cw-text-h3); padding-bottom: 28px; }

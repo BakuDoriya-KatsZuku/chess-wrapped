@@ -1,0 +1,71 @@
+/* Small chess board (loader watch mode). Squares: paper and violet, last move yellow, check red. */
+.cw-board {
+  --sq: 36px;
+  flex: none;
+  width: calc(var(--sq) * 8 + 6px);
+  height: calc(var(--sq) * 8 + 6px);
+  display: grid;
+  grid-template-columns: repeat(8, var(--sq));
+  grid-template-rows: repeat(8, var(--sq));
+  border: 3px solid var(--cw-ink);
+  border-radius: var(--cw-radius-sm);
+  overflow: hidden;
+  box-shadow: var(--cw-shadow-pop);
+  background: var(--cw-paper);
+}
+.cw-board__sq { position: relative; display: grid; place-items: center; background: var(--cw-paper); }
+.cw-board__sq.is-dark { background: var(--cw-violet); }
+.cw-board__sq.is-last { background: var(--cw-yellow); }
+.cw-board__sq.is-check { background: var(--cw-red); }
+.cw-board__pc {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", serif;
+  font-size: calc(var(--sq) * 0.8);
+  line-height: 1;
+  color: var(--cw-ink);
+}
+/* White pieces: paper fill with an ink outline so they read on both square colours. */
+.cw-board__pc.is-white {
+  color: var(--cw-paper);
+  text-shadow:
+    1.5px 0 0 var(--cw-ink), -1.5px 0 0 var(--cw-ink), 0 1.5px 0 var(--cw-ink), 0 -1.5px 0 var(--cw-ink),
+    1px 1px 0 var(--cw-ink), -1px -1px 0 var(--cw-ink), 1px -1px 0 var(--cw-ink), -1px 1px 0 var(--cw-ink);
+}
+.cw-board__co {
+  position: absolute;
+  font: 700 12px var(--cw-font-mono);
+  line-height: 1;
+  color: var(--cw-ink);
+  background: var(--cw-paper);
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+.cw-board__co.is-rank { top: 2px; left: 2px; }
+.cw-board__co.is-file { bottom: 2px; right: 2px; }
+
+/* Playable board (loader Solve mode): squares are buttons. */
+.cw-board.is-interactive .cw-board__sq { padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.cw-board.is-interactive .cw-board__sq[aria-disabled="true"] { cursor: default; }
+.cw-board.is-interactive .cw-board__sq:focus-visible { outline: 3px solid var(--cw-ink); outline-offset: -3px; z-index: 1; }
+.cw-board__sq.is-sel { background: var(--cw-lime); }
+.cw-board__sq.has-dot::after {
+  content: "";
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cw-ink) 45%, transparent);
+  pointer-events: none;
+}
+.cw-board__sq.has-cap::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 4px solid color-mix(in srgb, var(--cw-ink) 45%, transparent);
+  pointer-events: none;
+}
+.cw-board__pc.is-pulse { display: inline-block; animation: cw-board-pulse 900ms var(--cw-ease-pop) 2; }
+@keyframes cw-board-pulse { 50% { transform: scale(1.2) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cw-board__pc.is-pulse { animation: none; }
+}

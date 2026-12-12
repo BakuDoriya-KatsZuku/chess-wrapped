@@ -1,0 +1,53 @@
+/* Card 7: rating journey. Classes prefixed cw-c-rating-. */
+.cw-c-rating-queen { color: var(--cw-paper); text-shadow: var(--cw-shadow-pop); animation: cw-c-rating-climb var(--cw-dur-slow) var(--cw-ease-pop) both; --r: 14deg; transform: rotate(14deg); }
+.cw-frame--mobile .cw-c-rating-queen { right: 6px; top: 96px; font-size: 92px; }
+.cw-frame--desktop .cw-c-rating-queen { left: 440px; top: 76px; font-size: 200px; }
+@keyframes cw-c-rating-climb { from { opacity: 0; transform: translateY(120px) rotate(var(--r)); } }
+
+.cw-c-rating-panel .cwb-panel-note { color: var(--cw-muted-on-dark); }
+.cw-c-rating-panel .cwb-panel-head { margin-bottom: var(--cw-space-1); }
+.cw-c-rating-right { gap: var(--cw-space-4); }
+.cw-c-rating-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--cw-space-3); margin: 0; font-size: var(--cw-text-caption); font-weight: 700; }
+.cw-frame--desktop .cw-c-rating-legend { font-size: var(--cw-text-body); }
+.cw-c-rating-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cw-c-rating-legend i { width: 18px; height: 4px; border-radius: 2px; }
+
+.cw-c-rating-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.cw-c-rating-chart text { font-family: var(--cw-font-mono); font-weight: 700; fill: var(--cw-ink); }
+.cw-c-rating-chart .cw-c-rating-xlab, .cw-c-rating-chart .cw-c-rating-ylab { font-size: 13px; fill: var(--cw-muted-on-dark); }
+.cw-c-rating-chart .cw-c-rating-xlab.is-best { fill: var(--cw-lime); }
+.cw-c-rating-grid { stroke: color-mix(in srgb, var(--cw-paper) 14%, transparent); stroke-width: 1; }
+.cw-c-rating-band { fill: color-mix(in srgb, var(--cw-lime) 16%, transparent); }
+.cw-c-rating-chart .cw-c-rating-bandlab { font-size: 13px; fill: var(--cw-lime); }
+.cw-c-rating-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: cw-draw 2s var(--cw-ease-out) 300ms both; --len: 1; }
+.cw-c-rating-line--cc { stroke: var(--cw-chesscom); }
+.cw-c-rating-line--li { stroke: var(--cw-lichess); animation-delay: 500ms; }
+.cw-c-rating-mk { transform-box: fill-box; transform-origin: center; animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both; animation-delay: calc(1300ms + var(--i) * 120ms); }
+.cw-c-rating-mk circle { stroke: var(--cw-ink); stroke-width: 2.5; fill: var(--cw-paper); }
+.cw-c-rating-mk--cc circle { fill: var(--cw-chesscom); }
+.cw-c-rating-mk--li circle { fill: var(--cw-lichess); }
+.cw-c-rating-mk--peak circle { fill: var(--cw-lime); }
+.cw-c-rating-mk--low circle { fill: var(--cw-red); }
+.cw-c-rating-mkbg { fill: var(--cw-paper); stroke: var(--cw-ink); stroke-width: 2; }
+.cw-c-rating-mk--peak .cw-c-rating-mkbg { fill: var(--cw-lime); }
+.cw-c-rating-mk--low .cw-c-rating-mkbg { fill: var(--cw-red); }
+
+.cw-c-rating-table { width: 100%; border-collapse: collapse; margin-top: var(--cw-space-3); }
+.cw-c-rating-table th { padding: 0 0 var(--cw-space-1); font-size: var(--cw-text-caption); font-weight: 700; text-align: right; color: var(--cw-muted-on-dark); text-transform: uppercase; letter-spacing: 0.04em; }
+.cw-c-rating-table th:first-child { text-align: left; }
+.cw-c-rating-table td { padding: var(--cw-space-1) 0; font: 700 var(--cw-text-caption) var(--cw-font-mono); text-align: right; border-top: 1px solid color-mix(in srgb, var(--cw-paper) 16%, transparent); }
+.cw-c-rating-table td:first-child { text-align: left; }
+.cw-c-rating-table .cw-chip { font-family: var(--cw-font-body); }
+.cw-c-rating-net { color: var(--cw-lime); }
+.cw-c-rating-table small { font-family: var(--cw-font-body); font-weight: 600; font-size: var(--cw-text-caption); color: var(--cw-muted-on-dark); }
+.cw-c-rating-speed { display: block; text-transform: capitalize; }
+
+.cw-c-rating-detail { padding: var(--cw-space-3) var(--cw-space-6) var(--cw-space-4); }
+.cw-c-rating-detail .cw-c-rating-table { margin: 0; }
+.cw-frame--desktop .cw-c-rating-table td { font-size: var(--cw-text-body); padding: var(--cw-space-2) 0; line-height: 1.15; }
+
+/* Second-speed note per account: "Bullet: +84 over 612 games" */
+.cw-c-rating-notes { display: flex; flex-direction: column; gap: 2px; margin: var(--cw-space-2) 0 0; padding: 0; list-style: none; font-size: var(--cw-text-caption); font-weight: 600; line-height: 1.35; color: var(--cw-muted-on-dark); }
+.cw-c-rating-notes b { font-family: var(--cw-font-mono); color: var(--cw-lime); }
+.cw-frame--desktop .cw-c-rating-notes { font-size: var(--cw-text-body); }
+.cw-c-rating-notes b.is-neg { color: var(--cw-red); }

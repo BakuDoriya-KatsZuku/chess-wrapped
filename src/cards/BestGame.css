@@ -1,0 +1,41 @@
+/* Card 13: best game. Ported from v2-{mobile,desktop}-13-best-game.html. Classes prefixed cw-c-best-. */
+.cw-frame--mobile .cw-stage.cw-c-best { gap: var(--cw-space-3); }
+.cw-frame--desktop .cw-stage.cw-c-best { grid-template-columns: 9fr 13fr; }
+.cw-c-best-l { gap: var(--cw-space-5); align-self: center; }
+.cw-c-best-r { display: flex; flex-direction: row; gap: var(--cw-space-5); align-items: center; min-width: 0; }
+
+.cw-c-best-herorow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cw-space-2) var(--cw-space-4); min-width: 0; }
+.cw-c-best-hero { min-width: 0; }
+.cw-frame--mobile .cw-c-best-hero .cw-hero { font-size: 58px; }
+.cw-frame--mobile .cw-c-best-hero.is-long .cw-hero { font-size: 44px; }
+.cw-frame--desktop .cw-c-best-hero.is-long .cw-hero { font-size: 96px; }
+.cw-c-best-herosd { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-h3); line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cw-frame--mobile .cw-c-best-herosd { flex: 1; min-width: 0; font-size: 17px; }
+.cw-c-best-hero.is-long + .cw-c-best-herosd { flex: 1 0 100%; }
+.cw-frame--desktop .cw-c-best-herosd { font-size: var(--cw-fs-h2); font-weight: 900; letter-spacing: var(--cw-tracking-tight); line-height: 1.05; }
+
+.cw-c-best-boardrow { display: flex; justify-content: center; padding: 16px 0 4px; }
+.cw-frame--desktop .cw-c-best-boardrow { padding: 0; }
+.cw-c-best-boardwrap { position: relative; display: inline-block; flex: none; padding: 6px; background: var(--cw-ink); border-radius: var(--cw-radius-md); box-shadow: 6px 6px 0 var(--cw-paper); line-height: 0; --r: -2deg; transform: rotate(-2deg); animation: cw-pop var(--cw-dur-slow) var(--cw-ease-pop) 200ms both; }
+.cw-frame--desktop .cw-c-best-boardwrap { padding: 8px; box-shadow: 8px 8px 0 var(--cw-paper); }
+.cw-c-best-badge { position: absolute; z-index: 5; right: -14px; top: -16px; display: inline-flex; align-items: center; padding: 6px 12px; border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-pill); background: var(--cw-lime); color: var(--cw-ink); box-shadow: 3px 3px 0 var(--cw-ink); font: 700 var(--cw-text-caption)/1.1 var(--cw-font-mono); white-space: nowrap; --r: 8deg; transform: rotate(8deg); animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 1200ms both; }
+.cw-frame--desktop .cw-c-best-badge { right: -24px; top: -22px; padding: 8px 14px; font-size: var(--cw-text-h3); }
+
+.cw-c-best-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.cw-c-best-chip { display: inline-flex; max-width: 100%; padding: 5px 10px; border-radius: var(--cw-radius-pill); background: var(--cw-ink); color: var(--cw-paper); font-size: var(--cw-text-caption); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cw-c-best-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+.cw-c-best-steps li { min-width: 0; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--cw-paper) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cw-paper) 40%, transparent); }
+.cw-c-best-steps b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--cw-font-mono); font-weight: 700; font-size: var(--cw-text-caption); }
+.cw-c-best-steps span { display: block; font-size: var(--cw-text-caption); font-weight: 600; line-height: 1.35; color: var(--cw-muted-on-dark); }
+.cw-c-best-steps li.is-key { background: var(--cw-lime); color: var(--cw-ink); box-shadow: none; }
+.cw-c-best-steps li.is-key span { color: var(--cw-muted-on-light); }
+
+.cw-c-best-side { width: 272px; flex: none; display: flex; flex-direction: column; gap: var(--cw-space-4); padding: var(--cw-space-5); background: var(--cw-ink); color: var(--cw-paper); border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-md); box-shadow: 8px 8px 0 var(--cw-paper); }
+.cw-c-best-kicker { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-caption); letter-spacing: 0.08em; text-transform: uppercase; }
+.cw-c-best-lede { margin: 0; font-size: var(--cw-text-body); font-weight: 500; line-height: 1.45; }
+.cw-frame--desktop .cw-c-best-steps { grid-template-columns: 1fr; gap: 8px; }
+.cw-frame--desktop .cw-c-best-steps b { font-size: var(--cw-text-body); }
+.cw-c-best-replay { width: 100%; }
+
+.cw-frame--mobile .cw-c-best .cw-mb { --sq: 28px; }

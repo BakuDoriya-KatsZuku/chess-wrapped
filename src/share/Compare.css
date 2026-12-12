@@ -1,0 +1,69 @@
+/* Compare with a friend / You vs @friend overlay. Tokens only. Reuses the landing's input and CTA styles. */
+.cw-cmp .cw-stage { gap: var(--cw-space-4); overflow-y: auto; scrollbar-width: none; }
+.cw-cmp .cw-stage::-webkit-scrollbar { display: none; }
+.cw-frame--mobile.cw-cmp .cw-stage { bottom: 20px; justify-content: flex-start; }
+.cw-frame--desktop.cw-cmp .cw-stage { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--cw-space-5); }
+.cw-frame--desktop.cw-cmp .cw-stage > * { width: 100%; max-width: 640px; }
+
+.cw-cmp-tabs { display: flex; gap: var(--cw-space-2); flex-wrap: wrap; }
+.cw-cmp .cw-lp-chip { background: transparent; color: var(--cw-paper); border-color: var(--cw-paper); box-shadow: none; }
+.cw-cmp .cw-lp-chip.is-on { background: var(--cw-lime); color: var(--cw-ink); border-color: var(--cw-ink); box-shadow: 3px 3px 0 var(--cw-pink); }
+
+.cw-cmp-friend { display: flex; flex-direction: column; gap: var(--cw-space-4); }
+.cw-cmp-intro { display: flex; flex-direction: column; gap: var(--cw-space-3); }
+.cw-cmp-h { text-wrap: balance; }
+.cw-frame--mobile .cw-cmp-h { font-size: 24px; line-height: 1.05; }
+.cw-cmp-lede { margin: 0; color: var(--cw-fg-muted); }
+.cw-cmp-note { margin: 0; color: var(--cw-fg-muted); }
+
+.cw-cmp-form { display: flex; flex-direction: column; gap: var(--cw-space-3); }
+.cw-cmp-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cw-space-2); }
+.cw-cmp-seg label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cw-space-2);
+  height: 52px;
+  border: 2px solid var(--cw-paper);
+  border-radius: var(--cw-radius-md);
+  font-weight: 700;
+  font-size: var(--cw-text-caption);
+  cursor: pointer;
+}
+.cw-cmp-seg label.is-on { background: var(--cw-paper); color: var(--cw-ink); box-shadow: 4px 4px 0 var(--cw-pink); }
+.cw-cmp-seg label.is-on .cw-lp-dot { box-shadow: 0 0 0 1.5px var(--cw-ink); }
+.cw-cmp-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cw-cmp-seg label:focus-within { outline: 3px solid var(--cw-lime); outline-offset: 3px; }
+.cw-cmp-go { margin-top: var(--cw-space-2); }
+
+/* Result card */
+.cw-cmp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cw-space-3);
+  padding: var(--cw-space-4);
+  border: 2px solid var(--cw-paper);
+  border-radius: var(--cw-radius-md);
+  background: var(--cw-glass);
+}
+.cw-cmp-table { width: 100%; border-collapse: collapse; font-size: var(--cw-text-caption); }
+.cw-cmp-table th, .cw-cmp-table td { padding: var(--cw-space-2) var(--cw-space-2); text-align: right; border-top: 2px dashed var(--cw-track); }
+.cw-cmp-table thead th { border-top: 0; font-family: var(--cw-font-display); font-weight: 900; font-size: var(--cw-text-caption); letter-spacing: var(--cw-tracking-tight); }
+.cw-cmp-table tbody th { text-align: left; font-weight: 600; color: var(--cw-fg-muted); }
+.cw-cmp-table td { font-family: var(--cw-font-mono); font-weight: 700; font-size: var(--cw-text-body); overflow-wrap: anywhere; }
+.cw-cmp-table td.is-win { color: var(--cw-lime); }
+.cw-cmp-table td.is-text { font-family: var(--cw-font-body); font-size: var(--cw-text-caption); font-weight: 700; overflow-wrap: break-word; }
+.cw-cmp-again { align-self: flex-start; }
+.cw-cmp-col--them { max-width: 150px; }
+.cw-cmp-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-cmp-from { display: block; font: 600 12px var(--cw-font-body); color: var(--cw-fg-muted); letter-spacing: 0; }
+.cw-cmp-h2h { margin: 0; font-size: var(--cw-text-caption); font-weight: 600; }
+.cw-cmp-h2h b { font-family: var(--cw-font-mono); color: var(--cw-lime); }
+.cw-frame--desktop .cw-cmp-table td { font-size: var(--cw-text-h3); }
+.cw-frame--desktop .cw-cmp-table td.is-text { font-size: var(--cw-text-body); }
+.cw-frame--desktop .cw-cmp-table, .cw-frame--desktop .cw-cmp-h2h, .cw-frame--desktop .cw-cmp-note { font-size: var(--cw-text-body); }
+.cw-frame--desktop .cw-cmp-col--them { max-width: 220px; }
+
+/* The dialog wrapper covers the screen; the scaled frame inside is fixed too. */
+.cw-cmp-root { position: fixed; inset: 0; z-index: 20; }

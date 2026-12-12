@@ -1,0 +1,439 @@
+/* Chess Wrapped - shared story chrome (frame, progress bar, header, platform chip,
+   desktop arrows + footer hint, shared type helpers, shared keyframes).
+   Owner: story-a. Used by every card file 00-15. Depends on tokens.css.
+
+   The Design canvas loads one HTML file only, so each card file INLINES this file
+   (and tokens.css) inside <style> blocks, in this order: tokens.css, chrome.css, card CSS.
+   See chrome-snippet.html for the exact markup.
+
+   Token gaps resolved here (reported to the main agent):
+   - tokens.css hero/h1/h2 sizes use clamp(..vw..). Mockups may not use viewport units, so
+     each frame resolves the clamp at its own width: mobile 390 -> 72/36/24px (clamp minimums),
+     desktop 1440 -> 160/64/40px (clamp maximums).
+   - Translucent fills (progress track, glass panels) are derived with color-mix() from
+     --cw-ink / --cw-paper; no new hex values.
+   - Border width (2px) and the neutral page background (--cw-draw) have no dedicated token. */
+
+/* ---------- Page + frame ---------- */
+html, body { margin: 0; }
+body { background: var(--cw-draw); font-family: var(--cw-font-body); }
+
+.cw-frame {
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;              /* centred on the neutral page background */
+  color: var(--cw-fg);
+  font-family: var(--cw-font-body);
+  font-size: var(--cw-text-body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+}
+.cw-frame *, .cw-frame *::before, .cw-frame *::after { box-sizing: border-box; }
+
+.cw-frame--mobile {
+  width: var(--cw-mobile-w);
+  height: var(--cw-mobile-h);
+  --cw-fs-hero: 72px;
+  --cw-fs-h1: 36px;
+  --cw-fs-h2: 24px;
+}
+.cw-frame--desktop {
+  width: var(--cw-desktop-w);
+  height: var(--cw-desktop-h);
+  --cw-fs-hero: 160px;
+  --cw-fs-h1: 64px;
+  --cw-fs-h2: 40px;
+}
+
+/* ---------- Tone: sets foreground for chrome + copy on the card gradient ---------- */
+.cw-tone-light {               /* lime, sun, sunset, ocean, violet */
+  --cw-fg: var(--cw-ink);
+  --cw-fg-muted: var(--cw-muted-on-light);
+  --cw-track: color-mix(in srgb, var(--cw-ink) 22%, transparent);
+  --cw-glass: color-mix(in srgb, var(--cw-paper) 55%, transparent);
+  --cw-btn-bg: var(--cw-ink);
+  --cw-btn-fg: var(--cw-paper);
+}
+.cw-tone-dark {                /* night, ember */
+  --cw-fg: var(--cw-paper);
+  --cw-fg-muted: var(--cw-muted-on-dark);
+  --cw-track: color-mix(in srgb, var(--cw-paper) 28%, transparent);
+  --cw-glass: color-mix(in srgb, var(--cw-paper) 10%, transparent);
+  --cw-btn-bg: var(--cw-paper);
+  --cw-btn-fg: var(--cw-ink);
+}
+
+/* ---------- Card gradients (one per card) ---------- */
+.cw-bg-violet { background: var(--cw-grad-violet); }
+.cw-bg-lime   { background: var(--cw-grad-lime); }
+.cw-bg-sunset { background: var(--cw-grad-sunset); }
+.cw-bg-ocean  { background: var(--cw-grad-ocean); }
+.cw-bg-sun    { background: var(--cw-grad-sun); }
+.cw-bg-night  { background: var(--cw-grad-night); }
+.cw-bg-ember  { background: var(--cw-grad-ember); }
+
+/* ---------- Progress bar (14 story segments, cards 02-15) ---------- */
+.cw-progress {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: var(--cw-space-1);
+}
+.cw-frame--mobile .cw-progress  { top: var(--cw-space-3); left: var(--cw-space-3); right: var(--cw-space-3); }
+.cw-frame--desktop .cw-progress { top: var(--cw-space-5); left: var(--cw-space-7); right: var(--cw-space-7); gap: var(--cw-space-2); }
+
+.cw-seg {
+  position: relative;
+  flex: 1 1 0;
+  height: var(--cw-space-1);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-track);
+  overflow: hidden;
+}
+.cw-frame--desktop .cw-seg { height: 6px; }
+.cw-seg.is-done { background: var(--cw-fg); }
+.cw-seg.is-current::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cw-fg);
+  transform-origin: left center;
+  animation: cw-seg-fill var(--cw-card-duration) linear forwards;
+}
+@keyframes cw-seg-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Header row ---------- */
+.cw-header {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cw-frame--mobile .cw-header  { top: 22px; left: var(--cw-space-3); right: var(--cw-space-1); height: 44px; }
+.cw-frame--desktop .cw-header { top: 44px; left: var(--cw-space-7); right: var(--cw-space-6); height: 48px; }
+
+.cw-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cw-space-2);
+  font-family: var(--cw-font-display);
+  font-weight: 700;
+  font-size: var(--cw-text-caption);
+  letter-spacing: 0.04em;
+  color: var(--cw-fg);
+  white-space: nowrap;
+  padding: 6px var(--cw-space-3);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-glass);       /* keeps 13px text AA on the violet end of gradients */
+}
+.cw-frame--desktop .cw-wordmark { font-size: var(--cw-text-body); padding: var(--cw-space-2) var(--cw-space-4); }
+.cw-wordmark__mark {           /* 2x2 checker logo mark */
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: conic-gradient(var(--cw-fg) 0 25%, transparent 0 50%, var(--cw-fg) 0 75%, transparent 0);
+  background-size: 100% 100%;
+  box-shadow: inset 0 0 0 1.5px var(--cw-fg);
+}
+.cw-frame--desktop .cw-wordmark__mark { width: 18px; height: 18px; }
+
+.cw-header__actions { display: flex; gap: var(--cw-space-1); }
+.cw-iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cw-radius-pill);
+  background: transparent;
+  color: var(--cw-fg);
+  cursor: pointer;
+  transition: background var(--cw-dur-fast) var(--cw-ease-out);
+}
+.cw-iconbtn:hover { background: var(--cw-track); }
+.cw-iconbtn:focus-visible, .cw-arrow:focus-visible, .cw-tapzone:focus-visible {
+  outline: 3px solid var(--cw-fg);
+  outline-offset: 2px;
+}
+.cw-iconbtn svg { width: 22px; height: 22px; }
+.cw-frame--desktop .cw-iconbtn { width: 48px; height: 48px; }
+
+/* ---------- Platform chip + username ---------- */
+.cw-platform {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cw-space-2);
+  font-size: var(--cw-text-caption);
+  font-weight: 600;
+  color: var(--cw-fg);
+  white-space: nowrap;
+}
+.cw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--cw-space-1) 10px;
+  border-radius: var(--cw-radius-pill);
+  font-size: var(--cw-text-caption);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cw-ink);
+  box-shadow: inset 0 0 0 1.5px var(--cw-ink);
+}
+.cw-chip--chesscom { background: var(--cw-chesscom); }
+.cw-chip--lichess  { background: var(--cw-lichess); }
+.cw-platform__user {
+  padding: var(--cw-space-1) 10px;
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-glass);
+}
+.cw-chip__dot { width: 6px; height: 6px; border-radius: var(--cw-radius-pill); background: var(--cw-ink); }
+
+.cw-frame--mobile .cw-platform-row {
+  position: absolute;
+  z-index: 5;
+  left: var(--cw-space-4);
+  right: var(--cw-space-4);
+  bottom: var(--cw-space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------- Mobile tap zones + first-card hint ---------- */
+.cw-tapzone {
+  position: absolute;
+  z-index: 4;
+  top: 72px;
+  bottom: 64px;
+  width: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cw-tapzone--prev { left: 0; }
+.cw-tapzone--next { right: 0; }
+
+.cw-taphint {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 68px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cw-space-2);
+  padding: var(--cw-space-2) var(--cw-space-4);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-btn-bg);
+  color: var(--cw-btn-fg);
+  font-size: var(--cw-text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cw-hint-in var(--cw-dur-med) var(--cw-ease-pop) 1.2s both,
+             cw-hint-nudge 1.6s var(--cw-ease-out) 1.8s 3;
+}
+.cw-taphint svg { width: 16px; height: 16px; }
+@keyframes cw-hint-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes cw-hint-nudge { 0%, 100% { transform: translate(-50%, 0); } 40% { transform: translate(calc(-50% + 6px), 0); } }
+
+/* ---------- Desktop arrows ---------- */
+.cw-arrow {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-paper);
+  color: var(--cw-ink);
+  box-shadow: var(--cw-shadow-pop);
+  cursor: pointer;
+  transition: transform var(--cw-dur-fast) var(--cw-ease-pop), box-shadow var(--cw-dur-fast) var(--cw-ease-out);
+}
+.cw-arrow:hover { transform: translate(-2px, -2px); }
+.cw-arrow:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--cw-ink); }
+.cw-arrow svg { width: 24px; height: 24px; }
+.cw-arrow--prev { left: var(--cw-space-6); }
+.cw-arrow--next { right: var(--cw-space-6); }
+.cw-arrow[aria-disabled="true"] { opacity: 0.4; box-shadow: none; cursor: default; }
+
+/* ---------- Desktop footer ---------- */
+.cw-footer {
+  position: absolute;
+  z-index: 5;
+  left: var(--cw-space-7);
+  right: var(--cw-space-7);
+  bottom: var(--cw-space-5);
+  height: 32px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: var(--cw-text-caption);
+  color: var(--cw-fg);
+}
+.cw-footer__hint, .cw-footer__count {
+  display: inline-flex; align-items: center; gap: var(--cw-space-2);
+  padding: var(--cw-space-1) var(--cw-space-3);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-glass);
+  font-weight: 600;
+}
+.cw-footer__count { justify-self: end; font-family: var(--cw-font-mono); font-weight: 700; }
+.cw-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--cw-btn-bg);
+  color: var(--cw-btn-fg);
+  font-family: var(--cw-font-mono);
+  font-size: var(--cw-text-caption);
+  font-weight: 700;
+  line-height: 1;
+}
+.cw-footer__sep { opacity: 0.6; }
+
+/* ---------- Content stage (where card content goes) ---------- */
+.cw-stage { position: absolute; z-index: 2; }
+.cw-frame--mobile .cw-stage {
+  top: 84px;
+  left: var(--cw-space-5);
+  right: var(--cw-space-5);
+  bottom: 68px;
+  display: flex;
+  flex-direction: column;
+}
+.cw-frame--desktop .cw-stage {
+  top: 120px;
+  left: 128px;
+  right: 128px;
+  bottom: 88px;
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: var(--cw-space-8);
+  align-items: center;
+}
+.cw-deco { position: absolute; z-index: 1; pointer-events: none; }
+
+/* ---------- Shared type helpers ---------- */
+.cw-eyebrow {
+  margin: 0;
+  font-family: var(--cw-font-display);
+  font-weight: 700;
+  font-size: var(--cw-text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cw-frame--desktop .cw-eyebrow { font-size: var(--cw-text-body); }
+/* Tag: ink pill eyebrow, contrast-safe on every gradient */
+.cw-tag {
+  display: inline-flex; align-self: flex-start; justify-self: start; align-items: center; gap: var(--cw-space-2);
+  padding: 6px var(--cw-space-3);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-btn-bg); color: var(--cw-btn-fg);
+}
+.cw-hero {
+  margin: 0;
+  font-family: var(--cw-font-display);
+  font-weight: var(--cw-weight-display);
+  font-size: var(--cw-fs-hero);
+  letter-spacing: var(--cw-tracking-tight);
+  line-height: 0.9;
+}
+.cw-h1, .cw-h2 {
+  margin: 0;
+  font-family: var(--cw-font-display);
+  font-weight: var(--cw-weight-display);
+  letter-spacing: var(--cw-tracking-tight);
+  line-height: 1;
+}
+.cw-h1 { font-size: var(--cw-fs-h1); }
+.cw-h2 { font-size: var(--cw-fs-h2); line-height: 1.08; }
+.cw-h3 { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-h3); line-height: 1.15; }
+.cw-body { margin: 0; font-size: var(--cw-text-body); line-height: 1.45; }
+.cw-caption { margin: 0; font-size: var(--cw-text-caption); line-height: 1.4; }
+.cw-mono { font-family: var(--cw-font-mono); font-weight: 700; }
+.cw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Sticker: paper panel, ink outline, offset "pop" shadow */
+.cw-sticker {
+  background: var(--cw-paper);
+  color: var(--cw-ink);
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-md);
+  box-shadow: var(--cw-shadow-pop);
+}
+.cw-sticker--ink { background: var(--cw-ink); color: var(--cw-paper); }
+
+/* Chess piece glyphs (Unicode, forced text presentation with U+FE0E in markup) */
+.cw-piece {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", serif;
+  font-weight: 400;
+  line-height: 1;
+}
+.cw-piece--sticker { text-shadow: var(--cw-shadow-pop); }
+
+/* Checkerboard decoration (never behind text) */
+.cw-checker {
+  --cw-checker-a: var(--cw-ink);
+  --cw-checker-size: 32px;
+  background: conic-gradient(var(--cw-checker-a) 0 25%, transparent 0 50%, var(--cw-checker-a) 0 75%, transparent 0);
+  background-size: calc(var(--cw-checker-size) * 2) calc(var(--cw-checker-size) * 2);
+}
+
+/* Odometer count-up for hero numbers: each digit column scrolls to --d */
+.cw-odo { display: inline-flex; align-items: flex-start; }
+.cw-odo__d { position: relative; display: inline-block; height: 0.9em; overflow: hidden; }
+.cw-odo__sizer { visibility: hidden; }            /* final digit sets the column width */
+.cw-odo__d > span:not(.cw-odo__sizer) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.9;
+  transform: translateY(calc(var(--d) * -0.9em));
+  animation: cw-odo var(--cw-dur-slow) var(--cw-ease-out) both;
+  animation-duration: calc(var(--cw-dur-slow) + var(--i, 0) * 180ms);
+}
+.cw-odo__d > span:not(.cw-odo__sizer) > span { display: block; height: 0.9em; }
+@keyframes cw-odo { from { transform: translateY(0); } }
+
+/* ---------- Shared entrance keyframes ---------- */
+@keyframes cw-rise   { from { opacity: 0; transform: translateY(24px); } }
+@keyframes cw-pop    { from { opacity: 0; transform: scale(0.6) rotate(var(--r, 0deg)); } }
+@keyframes cw-slide-l{ from { opacity: 0; transform: translateX(-80px) rotate(var(--r, 0deg)); } }
+@keyframes cw-slide-r{ from { opacity: 0; transform: translateX(120px) rotate(var(--r, 0deg)); } }
+@keyframes cw-grow-x { from { transform: scaleX(0); } }
+@keyframes cw-grow-y { from { transform: scaleY(0); } }
+@keyframes cw-draw   { from { stroke-dashoffset: var(--len, 1000); } }
+@keyframes cw-fade   { from { opacity: 0; } }
+
+.cw-anim-rise { animation: cw-rise var(--cw-dur-med) var(--cw-ease-out) both; animation-delay: var(--delay, 0ms); }
+.cw-anim-pop  { animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both; animation-delay: var(--delay, 0ms); }
+
+/* ---------- Reduced motion: jump to final state, keep the current segment half full ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cw-frame *, .cw-frame *::before, .cw-frame *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .cw-seg.is-current::after { animation: none !important; transform: scaleX(0.5); }
+}

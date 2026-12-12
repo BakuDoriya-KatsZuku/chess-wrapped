@@ -1,0 +1,30 @@
+/* Card board (cards 13 and 14). Tokens only. Size comes from --sq (set per layout below). */
+.cw-mb { --sq: 30px; position: relative; flex: none; width: calc(var(--sq) * 8); height: calc(var(--sq) * 8); border-radius: 6px; overflow: hidden; line-height: 0; }
+.cw-frame--desktop .cw-mb { --sq: 40px; }
+.cw-mb__grid { display: grid; grid-template-columns: repeat(8, var(--sq)); grid-template-rows: repeat(8, var(--sq)); }
+.cw-mb__sq { appearance: none; position: relative; display: grid; place-items: center; width: var(--sq); height: var(--sq); margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--cw-paper); color: var(--cw-ink); font: inherit; }
+.cw-mb__sq.is-dark { background: var(--cw-violet); }
+.cw-mb__sq.is-last { background: var(--cw-yellow); }
+.cw-mb__sq.is-hint, .cw-mb__sq.is-right { background: var(--cw-lime); }
+.cw-mb__sq.is-wrong { background: color-mix(in srgb, var(--cw-red) 70%, var(--cw-paper)); }
+.cw-mb__sq.is-selected { box-shadow: inset 0 0 0 3px var(--cw-ink); }
+button.cw-mb__sq { cursor: pointer; }
+button.cw-mb__sq:focus-visible { outline: 3px solid var(--cw-pink); outline-offset: -3px; z-index: 2; }
+.cw-mb__pc { position: relative; z-index: 1; font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", serif; font-size: calc(var(--sq) * 0.82); line-height: 1; color: var(--cw-ink); pointer-events: none; }
+.cw-mb__pc.is-white {
+  color: var(--cw-paper);
+  text-shadow: 1.5px 0 0 var(--cw-ink), -1.5px 0 0 var(--cw-ink), 0 1.5px 0 var(--cw-ink), 0 -1.5px 0 var(--cw-ink),
+    1px 1px 0 var(--cw-ink), -1px -1px 0 var(--cw-ink), 1px -1px 0 var(--cw-ink), -1px 1px 0 var(--cw-ink);
+}
+.cw-mb__pc.is-mover { z-index: 3; animation: cw-mb-move var(--cw-dur-slow) var(--cw-ease-pop) 1100ms both; }
+@keyframes cw-mb-move { to { transform: translate(calc(var(--dx) * var(--sq)), calc(var(--dy) * var(--sq))); } }
+.cw-mb__co { position: absolute; z-index: 0; font: 700 11px/1 var(--cw-font-mono); color: var(--cw-ink); opacity: 0.8; pointer-events: none; }
+.cw-mb__sq.is-dark .cw-mb__co { color: var(--cw-paper); }
+.cw-mb__co.is-rank { top: 2px; left: 3px; }
+.cw-mb__co.is-file { bottom: 2px; right: 3px; }
+.cw-mb__dot { position: absolute; z-index: 2; width: 28%; height: 28%; border-radius: 50%; background: var(--cw-ink); opacity: 0.55; pointer-events: none; animation: cw-fade 300ms var(--cw-ease-out) both; }
+.cw-mb__dot.is-cap { width: 82%; height: 82%; background: none; border: 3px solid var(--cw-ink); box-sizing: border-box; }
+.cw-mb__ghost { position: absolute; z-index: 2; inset: 3px; display: grid; place-items: center; border: 2px dashed var(--cw-red); border-radius: 4px; background: color-mix(in srgb, var(--cw-paper) 70%, transparent); color: var(--cw-red); font: 900 calc(var(--sq) * 0.5)/1 var(--cw-font-display); font-style: normal; pointer-events: none; }
+.cw-mb__arrow { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; animation: cw-fade 500ms var(--cw-ease-out) 600ms both; }
+.cw-mb__arrow line { stroke: var(--cw-lime); stroke-width: 0.2; stroke-linecap: round; opacity: 0.95; }
+.cw-mb__arrow polygon { fill: var(--cw-lime); stroke: var(--cw-ink); stroke-width: 0.07; stroke-linejoin: round; }

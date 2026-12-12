@@ -1,0 +1,129 @@
+/* Card C1 Versus (bonus). Ported from v2-{mobile,desktop}-C1-versus.html. Tokens only. */
+
+.cw-c-versus-hero { outline: none; }
+.cw-c-versus-split { display: flex; flex-direction: column; gap: 6px; }
+.cw-c-versus-split__bar {
+  display: flex;
+  height: 30px;
+  border: 2px solid var(--cw-paper);
+  border-radius: var(--cw-radius-pill);
+  overflow: hidden;
+}
+.cw-c-versus-split__bar i {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 700 var(--cw-text-caption) var(--cw-font-mono);
+  font-style: normal;
+  color: var(--cw-ink);
+  transform-origin: left;
+  animation: cw-grow-x var(--cw-dur-slow) var(--cw-ease-out) 400ms both;
+}
+.cw-c-versus-split__bar .is-chesscom { background: var(--cw-chesscom); border-right: 2px solid var(--cw-ink); }
+.cw-c-versus-split__bar .is-lichess { background: var(--cw-lichess); justify-content: flex-end; }
+.cw-c-versus-win {
+  background: var(--cw-lime);
+  border-radius: 4px;
+  padding: 1px 5px;
+  box-shadow: inset 0 0 0 1.5px var(--cw-ink);
+}
+
+/* ---------- Mobile ---------- */
+.cw-c-versus-knight {
+  right: -40px;
+  top: 70px;
+  font-size: 200px;
+  color: var(--cw-violet);
+  --r: -12deg;
+  transform: rotate(-12deg);
+  animation: cw-slide-r var(--cw-dur-slow) var(--cw-ease-out) both;
+}
+.cw-frame--mobile .cw-stage.cw-c-versus { justify-content: flex-end; gap: var(--cw-space-3); padding-bottom: 10px; }
+.cw-c-versus-cmp { padding: 0; overflow: hidden; }
+.cw-c-versus-cmp table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--cw-text-caption); }
+.cw-c-versus-cmp th, .cw-c-versus-cmp td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--cw-ink) 18%, transparent);
+}
+.cw-c-versus-cmp tr:last-child th, .cw-c-versus-cmp tr:last-child td { border-bottom: 0; }
+.cw-c-versus-cmp thead th {
+  font: 700 12px var(--cw-font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--cw-ink);
+}
+.cw-c-versus-cmp thead th.is-chesscom { background: var(--cw-chesscom); }
+.cw-c-versus-cmp thead th.is-lichess { background: var(--cw-lichess); }
+.cw-c-versus-cmp thead th:first-child { width: 28%; }
+.cw-c-versus-cmp tbody th { font-weight: 600; color: var(--cw-muted-on-light); }
+.cw-c-versus-cmp td { font-weight: 800; font-family: var(--cw-font-mono); overflow-wrap: anywhere; }
+.cw-c-versus-cmp td small { font: 600 12px var(--cw-font-body); color: var(--cw-muted-on-light); }
+
+/* ---------- Desktop ---------- */
+.cw-frame--desktop .cw-stage.cw-c-versus { grid-template-columns: 500px minmax(0, 1fr); gap: 72px; }
+.cw-c-versus-left { display: flex; flex-direction: column; gap: var(--cw-space-4); min-width: 0; }
+.cw-c-versus-lead { font-size: 52px; }
+.cw-c-versus-left .cw-meme { max-width: 480px; margin-top: 20px; }
+.cw-c-versus-right { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cw-c-versus-duo { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.cw-c-versus-side {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 3px solid var(--cw-ink);
+  border-radius: var(--cw-radius-lg);
+  box-shadow: 6px 6px 0 var(--cw-paper);
+  color: var(--cw-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform: rotate(var(--r));
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both;
+  animation-delay: var(--delay);
+}
+.cw-c-versus-side--chesscom { background: var(--cw-chesscom); --r: -2deg; --delay: 300ms; }
+.cw-c-versus-side--lichess { background: var(--cw-lichess); --r: 2deg; --delay: 450ms; }
+.cw-c-versus-side__site { margin: 0; font: 700 var(--cw-text-caption) var(--cw-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.cw-c-versus-side__big { margin: 0; font: 900 64px/0.95 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-versus-side__cap { margin: 0 0 8px; font-size: var(--cw-text-caption); font-weight: 700; overflow-wrap: anywhere; }
+.cw-c-versus-side dl {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--cw-ink);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: var(--cw-text-caption);
+}
+.cw-c-versus-side__row { display: contents; }
+.cw-c-versus-side dt { font-weight: 600; }
+.cw-c-versus-side dd { margin: 0; text-align: right; font-weight: 800; font-family: var(--cw-font-mono); overflow-wrap: anywhere; }
+.cw-c-versus-side dd small { font: 600 12px var(--cw-font-body); }
+.cw-c-versus-vs {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  margin-left: -27px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--cw-yellow);
+  color: var(--cw-ink);
+  border: 3px solid var(--cw-ink);
+  box-shadow: 4px 4px 0 var(--cw-ink);
+  font: 900 18px var(--cw-font-display);
+  transform: rotate(-8deg);
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 650ms both;
+  --r: -8deg;
+}
+.cw-c-versus-gap { display: flex; align-items: center; gap: 18px; padding: 16px 20px; }
+.cw-c-versus-gap b { font: 900 44px/1 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); white-space: nowrap; }
+.cw-c-versus-gap p { margin: 0; font-size: var(--cw-text-caption); font-weight: 600; line-height: 1.45; }
+.cw-c-versus-gap p strong { display: block; font: 700 var(--cw-text-body) var(--cw-font-body); }

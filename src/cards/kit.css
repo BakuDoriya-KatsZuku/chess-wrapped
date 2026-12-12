@@ -1,0 +1,42 @@
+/* Shared card pieces for Streaks, Rating, Giant, Openings, Rivals, Summary (classes prefixed cwb-). */
+
+.cwb-hero { outline: none; }
+.cwb-hero + .cw-h2 { margin-top: 0; }
+
+.cwb-panel { padding: var(--cw-space-4); }
+.cwb-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cw-space-3); margin: 0 0 var(--cw-space-3); }
+.cwb-panel-title { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-body); line-height: 1.2; }
+.cwb-panel-note { margin: 0; font-size: var(--cw-text-caption); font-weight: 600; color: var(--cw-muted-on-light); white-space: nowrap; }
+.cw-frame--desktop .cwb-panel { padding: var(--cw-space-5) var(--cw-space-6); }
+.cw-frame--desktop .cwb-panel-title { font-size: var(--cw-text-h3); }
+
+.cwb-col { display: flex; flex-direction: column; min-width: 0; }
+.cwb-col--left { gap: var(--cw-space-4); }
+.cwb-col--right { gap: var(--cw-space-5); }
+
+.cwb-sub { margin: 0; padding: var(--cw-space-2) var(--cw-space-3); border-radius: var(--cw-radius-md); background: var(--cw-glass); font-weight: 600; align-self: flex-start; }
+.cw-frame--desktop .cwb-sub { padding: var(--cw-space-3) var(--cw-space-4); font-size: var(--cw-text-body); }
+.cwb-mono { font-family: var(--cw-font-mono); font-weight: 700; }
+
+.cw-frame--mobile .cwb-stage { gap: var(--cw-space-3); justify-content: flex-end; padding-bottom: 6px; }
+.cw-frame--mobile .cwb-stage .cw-meme { margin-top: var(--cw-space-4); }
+
+/* Long usernames and opening names wrap instead of overflowing. */
+.cwb-wrap { min-width: 0; overflow-wrap: anywhere; }
+
+/* Offset-shadow pill button (same recipe as the design's summary buttons). Works on <button> and <a>. */
+.cwb-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--cw-space-2); min-height: 48px; padding: 0 var(--cw-space-4); border-radius: var(--cw-radius-pill); border: 2px solid var(--cw-ink); font: 700 var(--cw-text-body)/1 var(--cw-font-body); text-decoration: none; cursor: pointer; white-space: nowrap; position: relative; transition: transform var(--cw-dur-fast) var(--cw-ease-pop), box-shadow var(--cw-dur-fast) var(--cw-ease-out); }
+.cwb-btn svg { width: 20px; height: 20px; flex: none; }
+.cwb-btn--primary { background: var(--cw-lime); color: var(--cw-ink); box-shadow: 4px 4px 0 var(--cw-ink); }
+.cwb-btn--secondary { background: var(--cw-paper); color: var(--cw-ink); box-shadow: 4px 4px 0 var(--cw-ink); }
+.cwb-btn--dark { background: var(--cw-ink); color: var(--cw-paper); box-shadow: 4px 4px 0 color-mix(in srgb, var(--cw-ink) 40%, transparent); }
+.cwb-btn:hover { transform: translate(-2px, -2px); box-shadow: var(--cw-shadow-pop); }
+.cwb-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--cw-ink); }
+.cwb-btn:focus-visible { outline: 3px solid var(--cw-ink); outline-offset: 3px; }
+.cw-tone-dark .cwb-btn:focus-visible { outline-color: var(--cw-paper); }
+
+/* Mobile: the tap zones (z-index 4) sit above the stage (z-index 2). Cards with real controls lift the stage
+   above them but let every pixel except the controls fall through to the zones. */
+.cw-frame--mobile.cw-card-rivals .cw-stage,
+.cw-frame--mobile.cw-card-summary .cw-stage { z-index: 5; pointer-events: none; }
+.cwb-live { pointer-events: auto; }

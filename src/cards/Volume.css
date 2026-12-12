@@ -1,0 +1,88 @@
+/* Card 02 Volume. Ported from v2-{mobile,desktop}-02-volume.html. Tokens only. */
+
+.cw-c-volume-hero { outline: none; }
+.cw-c-volume-hero[data-len="6"] { font-size: 62px; }
+.cw-c-volume-hero[data-len="7"] { font-size: 54px; }
+.cw-frame--desktop .cw-c-volume-hero[data-len="6"] { font-size: 132px; }
+.cw-frame--desktop .cw-c-volume-hero[data-len="7"] { font-size: 112px; }
+.cw-c-volume-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--cw-space-3); }
+.cw-c-volume-tile { padding: 12px 14px; min-width: 0; }
+.cw-c-volume-tile b { display: block; font: 900 26px/1 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-volume-tile span { font-size: var(--cw-text-caption); font-weight: 700; }
+
+/* ---------- Mobile ---------- */
+.cw-c-volume-pawn {
+  right: -36px;
+  top: 60px;
+  font-size: 190px;
+  color: var(--cw-ink);
+  --r: 10deg;
+  transform: rotate(10deg);
+  text-shadow: 8px 8px 0 var(--cw-paper);
+  animation: cw-slide-r var(--cw-dur-slow) var(--cw-ease-out) both;
+}
+.cw-frame--mobile .cw-stage.cw-c-volume { justify-content: flex-end; gap: var(--cw-space-3); padding-bottom: 10px; }
+
+.cw-c-volume-split { display: flex; flex-direction: column; gap: 6px; }
+.cw-c-volume-split__bar {
+  display: flex;
+  height: 26px;
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-pill);
+  overflow: hidden;
+  box-shadow: 3px 3px 0 var(--cw-ink);
+}
+.cw-c-volume-split__bar i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  animation: cw-grow-x var(--cw-dur-slow) var(--cw-ease-out) 400ms both;
+}
+.cw-c-volume-split__bar .is-chesscom { background: var(--cw-chesscom); border-right: 2px solid var(--cw-ink); }
+.cw-c-volume-split__bar .is-lichess { background: var(--cw-lichess); }
+.cw-c-volume-split__lbl { display: flex; justify-content: space-between; font-size: var(--cw-text-caption); font-weight: 800; }
+
+/* ---------- Desktop ---------- */
+.cw-frame--desktop .cw-stage.cw-c-volume { grid-template-columns: 540px minmax(0, 1fr); gap: 56px; }
+.cw-c-volume-left { display: flex; flex-direction: column; gap: var(--cw-space-4); min-width: 0; }
+.cw-c-volume-lead { font-size: 52px; }
+.cw-c-volume-left .cw-meme { max-width: 480px; margin-top: 20px; }
+.cw-c-volume-right { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cw-c-volume-chart { padding: 22px 24px 18px; }
+.cw-c-volume-chart__h { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; }
+.cw-c-volume-chart__h h2 { margin: 0; font: 900 22px var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-volume-chart__h span { font-size: var(--cw-text-caption); font-weight: 700; }
+.cw-c-volume-bars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 10px;
+  align-items: end;
+  height: 230px;
+  margin-top: 14px;
+  background: repeating-linear-gradient(to top, transparent 0 56px, color-mix(in srgb, var(--cw-ink) 10%, transparent) 56px 57px);
+}
+.cw-c-volume-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; min-width: 0; }
+.cw-c-volume-bar__stack {
+  width: 100%;
+  height: calc(var(--h) * 170px);
+  border: 2px solid var(--cw-ink);
+  border-radius: 6px;
+  background: var(--cw-violet);
+  transform-origin: bottom;
+  animation: cw-grow-y var(--cw-dur-slow) var(--cw-ease-out) both;
+  animation-delay: var(--delay);
+}
+.cw-c-volume-bar.is-top .cw-c-volume-bar__stack { background: var(--cw-pink); }
+.cw-c-volume-bar.is-zero .cw-c-volume-bar__stack { height: 0; border-width: 0; }
+.cw-c-volume-bar__v { font: 700 12px var(--cw-font-mono); }
+.cw-c-volume-bar__m { font-size: 12px; font-weight: 700; }
+.cw-frame--desktop .cw-c-volume-tiles { gap: 16px; }
+.cw-frame--desktop .cw-c-volume-tile { padding: 14px 16px; }
+.cw-frame--desktop .cw-c-volume-tile b { font-size: 34px; }
+.cw-c-volume-tile--pink { background: var(--cw-pink); }
+
+/* Percentile badge (mobile) and benchmark source line. Ported from v2-mobile-02-volume.html. */
+.cw-c-volume-pct { right: 22px; top: 196px; z-index: 3; width: 112px; height: 112px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--cw-pink); color: var(--cw-ink); border: 3px solid var(--cw-ink); box-shadow: var(--cw-shadow-pop); --r: -10deg; transform: rotate(-10deg); animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 900ms both; }
+.cw-c-volume-pct b { display: block; font: 900 30px/1 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-volume-pct span { font-size: 12px; font-weight: 800; line-height: 1.15; }
+.cw-c-volume-bench { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.3; opacity: 0.8; }

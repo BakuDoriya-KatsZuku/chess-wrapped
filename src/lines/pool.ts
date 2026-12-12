@@ -723,8 +723,63 @@ export const POOL: Line[] = [
     text: (s) => `${/Ju Wenjun/i.test(championName(s)) ? s.champion!.best.match : s.champion!.runnerUp!.match}% Ju Wenjun. She won four straight games on the way to her fifth world title in 2025. Stack some wins.`,
   }),
   L({
+    card: 'champion', ref: 'B18', priority: 0.2,
+    when: (s) => /Gukesh/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Gukesh. He became the youngest undisputed world champion at 18 in 2024.`,
+  }),
+  L({
+    card: 'champion', ref: 'B19', priority: 0.2,
+    when: (s) => /Sindarov/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Sindarov. His queen sac won Game 12 of the 2026 World Championship.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-kramnik', priority: 0.2,
+    when: (s) => /Kramnik/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Kramnik. He beat Kasparov in London in 2000 with two wins, 13 draws and zero losses. The Berlin Wall held.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-euwe', priority: 0.2,
+    when: (s) => /Euwe/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Euwe. A mathematician who took the title from Alekhine in 1935. Then he ran FIDE.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-hou', priority: 0.2,
+    when: (s) => /Hou Yifan/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Hou Yifan. She is the youngest player ever to win the Women's World Championship, at 16.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-zhu', priority: 0.2,
+    when: (s) => /Zhu Chen/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Zhu Chen. She won the 2001 final against Kosteniuk in the rapid tiebreaks.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-kosteniuk', priority: 0.2,
+    when: (s) => /Kosteniuk/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Kosteniuk. She beat a 14-year-old Hou Yifan in the 2008 final in Nalchik.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-stefanova', priority: 0.2,
+    when: (s) => /Stefanova/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Stefanova. She won the 2004 Women's World Championship in Elista.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-ushenina', priority: 0.2,
+    when: (s) => /Ushenina/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Ushenina. She won the 2012 knockout. The defending champion, Hou Yifan, went out in round two.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-muzychuk', priority: 0.2,
+    when: (s) => /Muzychuk/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Mariya Muzychuk. She won the 64-player knockout in Sochi in 2015.`,
+  }),
+  L({
+    card: 'champion', ref: 'WC-tan', priority: 0.2,
+    when: (s) => /Tan Zhongyi/i.test(championName(s)), strength: () => 0.6,
+    text: (s) => `${s.champion!.best.match}% Tan Zhongyi. She won the 2017 final in the rapid tiebreaks.`,
+  }),
+  L({
     card: 'champion', ref: 'A16',
-    text: () => 'Your style matches a world champion. Fischer forfeited a game over cameras in 1972 and still won the match.',
+    text: (s) => `${s.champion?.best.match ?? 0}% ${championName(s)}. Fischer is not in the data: he forfeited a game over cameras in 1972 and still won.`,
   }),
 
   // ---------------------------------------------------------------- 18 Personality

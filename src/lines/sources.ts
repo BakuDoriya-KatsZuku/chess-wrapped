@@ -116,4 +116,13 @@ export const SOURCES: Record<string, MemeSource> = {
   'ST34': { ref: 'ST34', title: 'Finegold vs Williams Death Match, 2017', kind: 'article', url: 'https://www.chess.com/news/view/finegold-wins-ugliest-death-match-in-history-6410' },
   'ST35': { ref: 'ST35', title: 'Nakamura edges So, Speed Chess 2025 QF', kind: 'article', url: 'https://en.chessbase.com/newsroom/post/speed-chess-ch-2025-26-qf' },
   'ST8': { ref: 'ST8', title: 'Rosen unknowingly beats Magnus, 2018', kind: 'youtube', url: 'https://www.youtube.com/watch?v=fL4HDCQjhHQ&t=125s' },
+  'WC-kramnik': { ref: 'WC-kramnik', title: "Kramnik vs Kasparov, London 2000", kind: 'article', url: 'https://en.wikipedia.org/wiki/Classical_World_Chess_Championship_2000' },
+  'WC-euwe': { ref: 'WC-euwe', title: "Max Euwe, champion 1935-37", kind: 'article', url: 'https://en.wikipedia.org/wiki/Max_Euwe' },
+  'WC-hou': { ref: 'WC-hou', title: "Hou Yifan, champion at 16, 2010", kind: 'article', url: 'https://en.wikipedia.org/wiki/Women%27s_World_Chess_Championship_2010' },
+  'WC-zhu': { ref: 'WC-zhu', title: "Zhu Chen wins the 2001 final", kind: 'article', url: 'https://en.wikipedia.org/wiki/Women%27s_World_Chess_Championship_2001' },
+  'WC-kosteniuk': { ref: 'WC-kosteniuk', title: "Kosteniuk wins Nalchik 2008", kind: 'article', url: 'https://en.wikipedia.org/wiki/Women%27s_World_Chess_Championship_2008' },
+  'WC-stefanova': { ref: 'WC-stefanova', title: "Antoaneta Stefanova, champion 2004-06", kind: 'article', url: 'https://en.wikipedia.org/wiki/Antoaneta_Stefanova' },
+  'WC-ushenina': { ref: 'WC-ushenina', title: "Ushenina wins the 2012 knockout", kind: 'article', url: 'https://en.wikipedia.org/wiki/Women%27s_World_Chess_Championship_2012' },
+  'WC-muzychuk': { ref: 'WC-muzychuk', title: "Mariya Muzychuk wins Sochi 2015", kind: 'article', url: 'https://en.wikipedia.org/wiki/Women%27s_World_Chess_Championship_2015' },
+  'WC-tan': { ref: 'WC-tan', title: "Tan Zhongyi wins the 2017 final", kind: 'article', url: 'https://en.wikipedia.org/wiki/Women%27s_World_Chess_Championship_2017' },
 };

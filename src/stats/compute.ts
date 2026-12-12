@@ -55,7 +55,10 @@ function openingStat(games: Game[], filter: (family: string) => boolean, min = 1
   return { family: top[0], games: top[1].games, winPct: round1(pct(top[1].wins, top[1].games)) };
 }
 
-const isDefence = (family: string) => /\bDefen[cs]e\b/i.test(family);
+/** Family names that describe Black's choice (a defence, a declined/accepted gambit, a countergambit). */
+const isDefence = (family: string) => /\bDefen[cs]e\b|Declined|Accepted|Countergambit|Counter-Gambit/i.test(family);
+/** Hour-of-day time for a game. Daily games use the end time (their start can be days earlier). */
+const clockMs = (g: Game) => (g.speed === 'daily' ? g.endMs : g.startMs);
 
 function longestStreak(games: Game[], want: 'win' | 'loss'): Streak | null {
   let best: Streak | null = null;
@@ -135,7 +138,7 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
   const byHour = Array(24).fill(0) as number[];
   const byWeekday = Array(7).fill(0) as number[];
   for (const g of all) {
-    const d = new Date(g.startMs);
+    const d = new Date(clockMs(g));
     byHour[d.getHours()]++;
     byWeekday[d.getDay()]++;
   }
@@ -152,7 +155,7 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
         : peakWindowStart < 17 ? 'Daylight Player' : 'Prime-Time Player';
   const blocks = [0, 4, 8, 12, 16, 20].map((start) => {
     const inBlock = primaryMain.filter((g) => {
-      const h = new Date(g.startMs).getHours();
+      const h = new Date(clockMs(g)).getHours();
       return h >= start && h < start + 4;
     });
     const deltas = inBlock
@@ -342,8 +345,10 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
       whiteGames: asWhite.length,
       blackGames: asBlack.length,
       firstMoves,
-      topWhite: enoughWhite ? openingStat(asWhite, () => true) : null,
-      topBlack: enoughBlack ? openingStat(asBlack, () => true) : null,
+      // Family names describe the whole opening, so the user's own choice is the non-defence family
+      // as White and the defence family as Black (see the faced* heuristic below).
+      topWhite: enoughWhite ? openingStat(asWhite, (f) => !isDefence(f)) ?? openingStat(asWhite, () => true) : null,
+      topBlack: enoughBlack ? openingStat(asBlack, isDefence) ?? openingStat(asBlack, () => true) : null,
       facedWhite: enoughWhite ? openingStat(asWhite, isDefence) : null,
       facedBlack: enoughBlack ? openingStat(asBlack, (f) => !isDefence(f)) : null,
     },

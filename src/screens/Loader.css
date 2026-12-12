@@ -1,0 +1,73 @@
+/* 01a Loader (watch mode). Ported from v2-{mobile,desktop}-01a-loader-watch.html. */
+.cw-frame--mobile.cw-ld .cw-stage { top: 76px; bottom: 20px; gap: 12px; overflow-y: auto; scrollbar-width: none; }
+.cw-ld .cw-board { --sq: 36px; }
+.cw-frame--desktop.cw-ld .cw-board { --sq: 52px; }
+
+/* Progress card */
+.cw-ld-fetch { display: flex; flex-direction: column; gap: var(--cw-space-2); padding: var(--cw-space-3) 14px; border-radius: var(--cw-radius-md); background: var(--cw-glass); }
+.cw-ld-fetch__row { display: flex; align-items: center; justify-content: space-between; gap: var(--cw-space-2); font-size: var(--cw-text-caption); font-weight: 700; }
+.cw-ld-fetch__row .cw-mono { font-size: var(--cw-text-caption); }
+.cw-ld-bar { position: relative; height: 10px; border-radius: var(--cw-radius-pill); background: var(--cw-track); overflow: hidden; }
+.cw-ld-bar i { position: absolute; inset: 0 auto 0 0; width: var(--p, 35%); border-radius: inherit; background: var(--cw-lime); transition: width var(--cw-dur-med) var(--cw-ease-out); }
+.cw-ld-bar.is-wait i { animation: cw-ld-slide 1.4s var(--cw-ease-out) infinite; }
+@keyframes cw-ld-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.cw-ld-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cw-ld-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: var(--cw-radius-pill); font-size: 12px; font-weight: 700; color: var(--cw-ink); box-shadow: inset 0 0 0 1.5px var(--cw-ink); }
+.cw-ld-pill--cc { background: var(--cw-chesscom); }
+.cw-ld-pill--li { background: var(--cw-lichess); }
+.cw-ld-spin { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--cw-ink); border-right-color: transparent; animation: cw-ld-spin 900ms linear infinite; }
+@keyframes cw-ld-spin { to { transform: rotate(360deg); } }
+.cw-ld-wait p, .cw-ld-note { margin: 0; font-size: var(--cw-text-caption); font-weight: 600; }
+.cw-ld-wait { display: flex; flex-direction: column; gap: var(--cw-space-1); padding: var(--cw-space-2) var(--cw-space-3); border-radius: var(--cw-radius-sm); border: 2px dashed var(--cw-yellow); }
+.cw-ld-ready { height: 52px; margin-top: var(--cw-space-1); font-size: 15px; }
+
+/* Game header + board */
+.cw-ld-head { display: flex; flex-direction: column; gap: 2px; }
+.cw-ld-head p { margin: 0; }
+.cw-ld-head__t { font: 900 16px/1.15 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-ld-head__m { font-size: 12px; font-weight: 700; color: var(--cw-fg-muted); }
+.cw-ld-stack { align-self: center; }
+.cw-ld-head__row { display: flex; align-items: center; justify-content: space-between; gap: var(--cw-space-2); }
+.cw-ld-head__count { font: 700 12px var(--cw-font-mono); color: var(--cw-fg-muted); white-space: nowrap; }
+.cw-ld-boardwrap { display: block; }
+.cw-ld-boardwrap.is-tappable { cursor: pointer; }
+.cw-frame--mobile .cw-ld-caption { align-self: stretch; margin: 6px 0 0; font-size: 15px; padding: 16px 14px 12px; }
+.cw-ld-h { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cw-fg-muted); }
+.cw-ld-pill-move { display: inline-flex; padding: 2px 8px; border-radius: var(--cw-radius-sm); background: var(--cw-yellow); color: var(--cw-ink); font: 700 13px var(--cw-font-mono); letter-spacing: 0; text-transform: none; }
+
+/* Controls use .cw-ghost from shared.css */
+.cw-ld-controls { display: flex; flex-wrap: wrap; gap: var(--cw-space-2); }
+
+/* Up next */
+.cw-ld-next { display: flex; flex-direction: column; gap: 6px; margin: var(--cw-space-1) 0 0; padding: 0; list-style: none; }
+.cw-ld-next li { display: flex; align-items: center; gap: 10px; font-size: var(--cw-text-caption); }
+.cw-ld-next li b { font-weight: 800; }
+.cw-ld-next li > span:not(.cw-ld-next__n) { color: var(--cw-fg-muted); }
+.cw-ld-next__n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--cw-paper); color: var(--cw-ink); font: 700 12px var(--cw-font-mono); flex: none; }
+
+/* Desktop */
+.cw-frame--desktop.cw-ld .cw-stage { grid-template-columns: 400px minmax(0, 1fr); gap: 56px; align-items: center; }
+.cw-ld-left { display: flex; flex-direction: column; gap: 20px; }
+.cw-frame--desktop .cw-ld-left .cw-h1 { font-size: 56px; }
+.cw-ld-lede { color: var(--cw-fg-muted); }
+.cw-ld-right { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+.cw-frame--desktop .cw-ld-head { gap: 4px; margin-bottom: 14px; }
+.cw-frame--desktop .cw-ld-head__t { font-size: 22px; line-height: 1.1; }
+.cw-frame--desktop .cw-ld-head__m { font-size: var(--cw-text-caption); }
+.cw-ld-side { display: flex; flex-direction: column; gap: 16px; padding-top: 52px; }
+.cw-ld-side .cw-ld-caption { margin-top: 10px; --r: 2deg; }
+.cw-ld-moves { padding: 16px; border-radius: var(--cw-radius-md); background: var(--cw-ink); border: 2px solid var(--cw-paper); }
+.cw-ld-moves .cw-ld-h { margin-bottom: var(--cw-space-2); letter-spacing: 0.06em; }
+.cw-ld-moves ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 34px 1fr 1fr; gap: 6px 8px; font: 700 14px var(--cw-font-mono); min-height: 66px; }
+.cw-ld-moves li { min-height: 20px; }
+.cw-ld-moves .n { color: var(--cw-fg-muted); }
+.cw-ld-moves .cur { background: var(--cw-yellow); color: var(--cw-ink); border-radius: 4px; padding: 0 4px; justify-self: start; }
+.cw-frame--desktop .cw-ld-next li { padding: var(--cw-space-2) 10px; border-radius: var(--cw-radius-sm); background: var(--cw-glass); }
+.cw-frame--desktop .cw-ld-next { gap: var(--cw-space-2); }
+.cw-frame--desktop .cw-ld-next__n { width: 24px; height: 24px; }
+.cw-ld-next__m { display: block; font-size: 12px; }
+.cw-ld-foot { position: absolute; left: 48px; right: 48px; bottom: 24px; display: flex; justify-content: center; z-index: 5; font-size: var(--cw-text-caption); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-ld-spin, .cw-ld-bar.is-wait i { animation: none; }
+}

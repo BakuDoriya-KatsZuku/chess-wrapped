@@ -28,3 +28,17 @@ body { overflow: hidden; }
 
 /* Pause stops the current progress segment where it is. */
 .cw-progress.is-paused .cw-seg.is-current::after { animation-play-state: paused; }
+
+/* The story frame gets .cw-reduced when the user prefers reduced motion: every card animation jumps to its end state. */
+.cw-reduced .cw-card-root *, .cw-reduced .cw-card-root *::before, .cw-reduced .cw-card-root *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+/* Long usernames (up to 30 characters) shrink and truncate instead of leaving the frame. */
+.cw-accts { min-width: 0; max-width: 100%; }
+.cw-acct { min-width: 0; flex: 0 1 auto; }
+.cw-acct__site { flex: none; }
+.cw-acct__user { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

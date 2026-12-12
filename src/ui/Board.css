@@ -1,0 +1,43 @@
+/* Small chess board (loader watch mode). Squares: paper and violet, last move yellow, check red. */
+.cw-board {
+  --sq: 36px;
+  flex: none;
+  width: calc(var(--sq) * 8 + 6px);
+  height: calc(var(--sq) * 8 + 6px);
+  display: grid;
+  grid-template-columns: repeat(8, var(--sq));
+  grid-template-rows: repeat(8, var(--sq));
+  border: 3px solid var(--cw-ink);
+  border-radius: var(--cw-radius-sm);
+  overflow: hidden;
+  box-shadow: var(--cw-shadow-pop);
+  background: var(--cw-paper);
+}
+.cw-board__sq { position: relative; display: grid; place-items: center; background: var(--cw-paper); }
+.cw-board__sq.is-dark { background: var(--cw-violet); }
+.cw-board__sq.is-last { background: var(--cw-yellow); }
+.cw-board__sq.is-check { background: var(--cw-red); }
+.cw-board__pc {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", serif;
+  font-size: calc(var(--sq) * 0.8);
+  line-height: 1;
+  color: var(--cw-ink);
+}
+/* White pieces: paper fill with an ink outline so they read on both square colours. */
+.cw-board__pc.is-white {
+  color: var(--cw-paper);
+  text-shadow:
+    1.5px 0 0 var(--cw-ink), -1.5px 0 0 var(--cw-ink), 0 1.5px 0 var(--cw-ink), 0 -1.5px 0 var(--cw-ink),
+    1px 1px 0 var(--cw-ink), -1px -1px 0 var(--cw-ink), 1px -1px 0 var(--cw-ink), -1px 1px 0 var(--cw-ink);
+}
+.cw-board__co {
+  position: absolute;
+  font: 700 12px var(--cw-font-mono);
+  line-height: 1;
+  color: var(--cw-ink);
+  background: var(--cw-paper);
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+.cw-board__co.is-rank { top: 2px; left: 2px; }
+.cw-board__co.is-file { bottom: 2px; right: 2px; }

@@ -175,6 +175,7 @@ export default function App() {
         progress={screen.progress}
         rateLimitWait={screen.rateLimitWait}
         note={screen.note}
+        tone={tone}
         onReady={() => screen.stats && setScreen({ name: 'story', stats: screen.stats })}
         onCancel={toLanding}
       />

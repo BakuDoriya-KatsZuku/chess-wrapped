@@ -1,0 +1,134 @@
+/* Card 01 Intro. Ported from v2-{mobile,desktop}-01-intro.html. Tokens only. */
+
+.cw-c-intro-hero { outline: none; }
+.cw-c-intro-hi { max-width: 100%; overflow-wrap: anywhere; }
+.cw-c-intro-year { display: block; white-space: nowrap; }
+.cw-c-intro-year span {
+  display: inline-block;
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both;
+  animation-delay: var(--delay);
+}
+.cw-c-intro-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cw-c-intro-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--cw-space-1) 10px;
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-ink);
+  color: var(--cw-paper);
+  font-size: var(--cw-text-caption);
+  font-weight: 700;
+}
+
+/* Falling chess pieces (mobile only) */
+.cw-c-intro-pile { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cw-c-intro-pc {
+  position: absolute;
+  line-height: 1;
+  transform: rotate(var(--r));
+  animation: cw-c-intro-drop var(--cw-dur-slow) var(--cw-ease-pop) both;
+  animation-delay: var(--delay);
+}
+@keyframes cw-c-intro-drop { from { opacity: 0; transform: translateY(-160px) rotate(calc(var(--r) - 40deg)); } }
+.cw-c-intro-pc--king   { color: var(--cw-ink); text-shadow: 8px 8px 0 var(--cw-paper); }
+.cw-c-intro-pc--queen  { color: var(--cw-paper); text-shadow: var(--cw-shadow-pop); }
+.cw-c-intro-pc--knight { color: var(--cw-yellow); text-shadow: var(--cw-shadow-pop); -webkit-text-stroke: 2px var(--cw-ink); paint-order: stroke fill; }
+.cw-c-intro-ribbon {
+  --cw-checker-a: var(--cw-ink);
+  --cw-checker-size: 14px;
+  border-block: 2px solid var(--cw-ink);
+  background-color: var(--cw-paper);
+  transform-origin: left;
+  animation: cw-grow-x var(--cw-dur-slow) var(--cw-ease-out) both;
+}
+
+/* ---------- Mobile ---------- */
+.cw-frame--mobile .cw-c-intro-ribbon { left: -20px; right: -20px; top: 318px; height: 30px; transform: rotate(-6deg); }
+.cw-frame--mobile .cw-c-intro-pc--king   { right: -26px; top: 64px; font-size: 230px; --r: 12deg; --delay: 0ms; }
+.cw-frame--mobile .cw-c-intro-pc--queen  { left: -36px; top: 96px; font-size: 180px; --r: -18deg; --delay: 150ms; }
+.cw-frame--mobile .cw-c-intro-pc--knight { left: 140px; top: 196px; font-size: 120px; --r: -6deg; --delay: 300ms; }
+.cw-frame--mobile .cw-stage.cw-c-intro { justify-content: flex-end; gap: var(--cw-space-3); padding-bottom: 52px; }
+.cw-frame--mobile .cw-c-intro .cw-meme { margin-top: 14px; }
+
+/* ---------- Desktop ---------- */
+.cw-frame--desktop .cw-stage.cw-c-intro { grid-template-columns: 520px minmax(0, 1fr); gap: 72px; }
+.cw-c-intro-left { display: flex; flex-direction: column; gap: var(--cw-space-4); min-width: 0; }
+.cw-c-intro-lead { font-size: 56px; }
+.cw-c-intro-left .cw-meme { max-width: 500px; margin-top: 20px; }
+.cw-c-intro-right { position: relative; height: 620px; }
+.cw-c-intro-pc--mini { right: 150px; top: -60px; font-size: 150px; --r: 14deg; --delay: 200ms; z-index: 0; }
+
+.cw-c-intro-acct {
+  position: absolute;
+  width: 270px;
+  padding: 22px 22px 18px;
+  border: 3px solid var(--cw-ink);
+  border-radius: var(--cw-radius-lg);
+  box-shadow: var(--cw-shadow-pop);
+  color: var(--cw-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: rotate(var(--r));
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both;
+  animation-delay: var(--delay);
+}
+.cw-c-intro-acct--chesscom { background: var(--cw-chesscom); }
+.cw-c-intro-acct--lichess { background: var(--cw-lichess); }
+.cw-c-intro-acct--n0 { left: 0; top: 30px; --r: -4deg; --delay: 500ms; }
+.cw-c-intro-acct--n1 { left: 316px; top: 70px; --r: 4deg; --delay: 650ms; z-index: 2; }
+.cw-c-intro-acct__site { margin: 0; font: 700 var(--cw-text-caption) var(--cw-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+.cw-c-intro-acct__user { margin: 0; font: 900 20px/1.05 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); overflow-wrap: anywhere; }
+.cw-c-intro-acct__user.is-long { font-size: var(--cw-text-body); }
+.cw-c-intro-acct__big { margin: 6px 0 0; font: 900 58px/0.9 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-intro-acct dl {
+  margin: 6px 0 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--cw-ink);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-size: var(--cw-text-caption);
+}
+.cw-c-intro-acct dt { font-weight: 600; }
+.cw-c-intro-acct dd { margin: 0; text-align: right; font-weight: 800; }
+.cw-c-intro-plus {
+  position: absolute;
+  left: 262px;
+  top: 170px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--cw-ink);
+  color: var(--cw-paper);
+  font: 900 36px var(--cw-font-display);
+  border: 3px solid var(--cw-paper);
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 800ms both;
+}
+.cw-c-intro-program { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 20px; }
+.cw-c-intro-program__h { margin: 0 0 10px; }
+.cw-c-intro-program__h b { font: 900 20px var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-intro-program ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  counter-reset: act;
+}
+.cw-c-intro-program li {
+  counter-increment: act;
+  padding: 8px 10px;
+  border-radius: var(--cw-radius-sm);
+  background: var(--cw-ink);
+  color: var(--cw-paper);
+  font-size: var(--cw-text-caption);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.cw-c-intro-program li::before { content: "Act " counter(act); display: block; font: 700 12px var(--cw-font-mono); color: var(--cw-yellow); }

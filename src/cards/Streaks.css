@@ -1,0 +1,42 @@
+/* Card 6: streaks and tilt. Classes prefixed cw-c-streaks-. */
+.cw-c-streaks-rook { color: var(--cw-paper); text-shadow: var(--cw-shadow-pop); animation: cw-pop var(--cw-dur-slow) var(--cw-ease-pop) both; }
+.cw-frame--mobile .cw-c-streaks-rook { right: 18px; top: 112px; font-size: 118px; --r: -10deg; transform: rotate(-10deg); }
+.cw-frame--desktop .cw-c-streaks-rook { left: 400px; top: 112px; font-size: 210px; --r: -10deg; transform: rotate(-10deg); }
+
+.cw-c-streaks-streak { display: flex; flex-direction: column; gap: var(--cw-space-2); }
+.cw-c-streaks-streak + .cw-c-streaks-streak { margin-top: var(--cw-space-3); padding-top: var(--cw-space-3); border-top: 2px dashed color-mix(in srgb, var(--cw-ink) 25%, transparent); }
+.cw-c-streaks-head { display: grid; grid-template-columns: 1fr auto 28px; align-items: baseline; gap: var(--cw-space-2); }
+.cw-c-streaks-head b { font-weight: 700; }
+.cw-c-streaks-head span { font: 700 var(--cw-text-caption) var(--cw-font-mono); color: var(--cw-muted-on-light); white-space: nowrap; }
+.cw-c-streaks-head em { font: 700 var(--cw-text-h3) var(--cw-font-mono); font-style: normal; text-align: right; }
+
+.cw-c-streaks-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.cw-c-streaks-chip { display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid var(--cw-ink); border-radius: 5px; font: 700 var(--cw-text-caption) var(--cw-font-mono); color: var(--cw-ink);
+  animation: cw-pop var(--cw-dur-fast) var(--cw-ease-pop) both; animation-delay: calc(500ms + var(--i) * 60ms); }
+.cw-c-streaks-chip--w { background: var(--cw-win); }
+.cw-c-streaks-chip--l { background: var(--cw-loss); }
+.cw-c-streaks-more { align-self: center; font: 700 var(--cw-text-caption) var(--cw-font-mono); }
+
+.cw-c-streaks-tilt-row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: var(--cw-space-2); min-height: 32px; }
+.cw-c-streaks-tilt-row > span:first-child { font-size: var(--cw-text-caption); font-weight: 700; }
+.cw-c-streaks-tilt-row b { font: 700 var(--cw-text-body) var(--cw-font-mono); text-align: right; }
+.cw-c-streaks-track { height: 18px; border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-pill); background: color-mix(in srgb, var(--cw-ink) 8%, transparent); overflow: hidden; }
+.cw-c-streaks-track i { display: block; height: 100%; width: calc(var(--p) * 1%); border-right: 2px solid var(--cw-ink); transform-origin: left; animation: cw-grow-x var(--cw-dur-slow) var(--cw-ease-out) both; animation-delay: var(--delay, 700ms); }
+
+.cw-c-streaks-requeue { display: flex; align-items: center; gap: var(--cw-space-3); margin: var(--cw-space-2) 0 0; padding: var(--cw-space-2) var(--cw-space-3); border-radius: var(--cw-radius-sm); background: var(--cw-ink); color: var(--cw-paper); font-size: var(--cw-text-caption); font-weight: 600; line-height: 1.3; }
+.cw-c-streaks-requeue b { font: 900 var(--cw-text-h3) var(--cw-font-display); color: var(--cw-lime); }
+
+/* Desktop */
+.cw-frame--desktop .cw-c-streaks-chip { width: 32px; height: 32px; border-radius: 8px; font-size: var(--cw-text-body); box-shadow: 2px 2px 0 var(--cw-ink); }
+.cw-frame--desktop .cw-c-streaks-chips { gap: 6px; }
+.cw-frame--desktop .cw-c-streaks-head { grid-template-columns: 1fr auto 56px; }
+.cw-frame--desktop .cw-c-streaks-head b { font-size: var(--cw-text-h3); font-family: var(--cw-font-display); }
+.cw-frame--desktop .cw-c-streaks-head em { font-size: var(--cw-fs-h2); line-height: 1; }
+.cw-frame--desktop .cw-c-streaks-head span { font-size: var(--cw-text-body); }
+.cw-c-streaks-tiltgrid { display: grid; gap: var(--cw-space-2); }
+.cw-frame--desktop .cw-c-streaks-tiltgrid { grid-template-columns: 1fr 200px; gap: var(--cw-space-5); align-items: center; }
+.cw-frame--desktop .cw-c-streaks-tilt-row { grid-template-columns: 120px 1fr 56px; min-height: 44px; }
+.cw-frame--desktop .cw-c-streaks-tilt-row > span:first-child { font-size: var(--cw-text-body); }
+.cw-frame--desktop .cw-c-streaks-track { height: 24px; }
+.cw-frame--desktop .cw-c-streaks-requeue { flex-direction: column; align-items: flex-start; gap: var(--cw-space-1); margin: 0; padding: var(--cw-space-4); border-radius: var(--cw-radius-md); font-size: var(--cw-text-body); }
+.cw-frame--desktop .cw-c-streaks-requeue b { font-size: var(--cw-fs-h2); line-height: 1; }

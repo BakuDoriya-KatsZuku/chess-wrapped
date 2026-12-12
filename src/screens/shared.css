@@ -1,0 +1,46 @@
+/* Shared by the landing and loader screens. Tokens only. */
+
+/* Primary action: lime pill with the pink sticker shadow. */
+.cw-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cw-space-3);
+  height: 60px;
+  width: 100%;
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-lime);
+  color: var(--cw-ink);
+  font: 900 18px var(--cw-font-display);
+  letter-spacing: var(--cw-tracking-tight);
+  box-shadow: 6px 6px 0 var(--cw-pink);
+  cursor: pointer;
+  transition: transform var(--cw-dur-fast) var(--cw-ease-pop), box-shadow var(--cw-dur-fast) var(--cw-ease-out);
+}
+.cw-cta:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--cw-pink); }
+.cw-cta:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--cw-pink); }
+.cw-cta:focus-visible { outline: 3px solid var(--cw-paper); outline-offset: 4px; }
+.cw-cta svg { width: 22px; height: 22px; }
+.cw-cta:disabled { opacity: 0.45; box-shadow: none; transform: none; cursor: not-allowed; }
+.cw-frame--desktop .cw-cta { height: 64px; font-size: 20px; }
+
+/* Secondary action: outlined pill. */
+.cw-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cw-space-2);
+  min-height: 44px;
+  padding: 0 var(--cw-space-4);
+  border: 2px solid var(--cw-paper);
+  border-radius: var(--cw-radius-pill);
+  background: transparent;
+  color: var(--cw-paper);
+  font: 700 var(--cw-text-caption) var(--cw-font-body);
+  cursor: pointer;
+  transition: background var(--cw-dur-fast) var(--cw-ease-out);
+}
+.cw-ghost:hover { background: var(--cw-track); }
+.cw-ghost:focus-visible { outline: 3px solid var(--cw-lime); outline-offset: 2px; }
+.cw-ghost:active { transform: translateY(1px); }

@@ -1,0 +1,67 @@
+/* Card 9: openings. Classes prefixed cw-c-openings-. */
+.cw-c-openings-stage { gap: var(--cw-space-3); }
+.cw-frame--desktop .cw-c-openings-stage { grid-template-columns: 9fr 13fr; }
+.cw-frame--desktop .cw-c-openings-l { gap: var(--cw-space-5); align-self: center; }
+.cw-frame--desktop .cw-c-openings-r { gap: var(--cw-space-4); align-self: center; }
+
+.cw-c-openings-heroRow { display: flex; align-items: center; gap: var(--cw-space-4); min-width: 0; }
+.cw-frame--desktop .cw-c-openings-heroRow { display: block; }
+.cw-c-openings-hero { flex: none; }
+.cw-frame--mobile .cw-c-openings-hero { font-size: calc(64px * var(--k, 1)); }
+.cw-frame--desktop .cw-c-openings-hero { font-size: calc(152px * var(--k, 1)); }
+.cw-c-openings-heroSide { margin: 0; min-width: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-h3); line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cw-frame--mobile .cw-c-openings-heroSide { max-width: 170px; font-size: 19px; }
+.cw-frame--desktop .cw-c-openings-heroSide { margin-top: var(--cw-space-5); font-size: var(--cw-fs-h2); font-weight: 900; letter-spacing: var(--cw-tracking-tight); line-height: 1.05; }
+
+.cw-c-openings-panel { background: var(--cw-paper); color: var(--cw-ink); border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-md); box-shadow: var(--cw-shadow-pop); }
+.cw-c-openings-kicker { margin: 0; font-family: var(--cw-font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.cw-frame--desktop .cw-c-openings-kicker { font-size: var(--cw-text-caption); }
+
+.cw-c-openings-italian { display: flex; align-items: center; gap: var(--cw-space-4); padding: var(--cw-space-3); }
+.cw-c-openings-boardwrap { position: relative; display: inline-block; flex: none; padding: 4px; background: var(--cw-ink); border-radius: 10px; line-height: 0; }
+.cw-c-openings-board { display: block; border-radius: 6px; }
+.cw-c-openings-name { margin: 2px 0; font-family: var(--cw-font-display); font-weight: 900; letter-spacing: var(--cw-tracking-tight); font-size: var(--cw-text-h3); line-height: 1.05; }
+.cw-c-openings-stat { margin: 0; font-weight: 700; font-size: var(--cw-text-body); }
+.cw-c-openings-line { margin: 6px 0 0; font-family: var(--cw-font-mono); font-weight: 700; font-size: 12px; line-height: 1.4; }
+
+.cw-c-openings-first { padding: var(--cw-space-3) var(--cw-space-4); }
+.cw-c-openings-rows { display: grid; grid-template-columns: 52px 1fr 40px 64px; align-items: center; gap: 8px 10px; margin-top: 8px; }
+.cw-c-openings-row { display: contents; }
+.cw-c-openings-mv { font-family: var(--cw-font-mono); font-weight: 700; font-size: var(--cw-text-body); }
+.cw-c-openings-bar { position: relative; height: 12px; border-radius: var(--cw-radius-pill); background: color-mix(in srgb, var(--cw-ink) 12%, transparent); box-shadow: inset 0 0 0 1.5px var(--cw-ink); overflow: hidden; }
+.cw-c-openings-bar > i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--c, var(--cw-ink)); box-shadow: inset 0 0 0 1.5px var(--cw-ink); transform-origin: left center; animation: cw-grow-x var(--cw-dur-slow) var(--cw-ease-out) var(--delay, 500ms) both; }
+.cw-c-openings-pct { font-family: var(--cw-font-display); font-weight: 900; font-size: var(--cw-text-body); text-align: right; }
+.cw-c-openings-win { font-size: var(--cw-text-caption); font-weight: 700; text-align: right; }
+
+.cw-c-openings-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cw-space-3); }
+.cw-c-openings-tile { min-width: 0; padding: var(--cw-space-3); border-radius: var(--cw-radius-md); border: 2px solid var(--cw-ink); box-shadow: 4px 4px 0 var(--cw-ink); }
+.cw-c-openings-tile--ink { background: var(--cw-ink); color: var(--cw-paper); }
+.cw-c-openings-tile--paper { background: var(--cw-paper); color: var(--cw-ink); }
+.cw-c-openings-tile h3 { margin: 4px 0; font-family: var(--cw-font-display); font-weight: 700; font-size: var(--cw-text-body); line-height: 1.1; }
+.cw-c-openings-score { margin: 0; font-size: var(--cw-text-caption); font-weight: 700; }
+.cw-c-openings-score b { font-family: var(--cw-font-display); font-weight: 900; font-size: var(--cw-text-h3); }
+.cw-c-openings-tile--ink .cw-c-openings-score b { color: var(--cw-lime); }
+.cw-c-openings-tile--paper .cw-c-openings-score b { color: var(--cw-ink); box-shadow: inset 0 -0.4em 0 var(--cw-pink); }
+
+/* Mobile compaction */
+.cw-frame--mobile .cw-c-openings-italian { padding: 10px var(--cw-space-3); gap: var(--cw-space-3); }
+.cw-frame--mobile .cw-c-openings-stat { font-size: var(--cw-text-caption); }
+.cw-frame--mobile .cw-c-openings-first { padding: 10px var(--cw-space-3); }
+.cw-frame--mobile .cw-c-openings-rows { grid-template-columns: 46px 1fr 38px 82px; gap: 6px 8px; margin-top: 6px; }
+.cw-frame--mobile .cw-c-openings-pct { font-size: var(--cw-text-caption); }
+.cw-frame--mobile .cw-c-openings-tile { padding: 10px 12px; }
+.cw-frame--mobile .cw-c-openings-tile h3 { font-size: var(--cw-text-caption); }
+
+/* Desktop */
+.cw-frame--desktop .cw-c-openings-italian { gap: var(--cw-space-5); padding: var(--cw-space-4); }
+.cw-frame--desktop .cw-c-openings-boardwrap { padding: 8px; }
+.cw-frame--desktop .cw-c-openings-name { font-size: 32px; margin: 6px 0; }
+.cw-frame--desktop .cw-c-openings-stat { font-size: var(--cw-text-h3); }
+.cw-frame--desktop .cw-c-openings-line { font-size: var(--cw-text-body); margin-top: 12px; }
+.cw-c-openings-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cw-space-4); }
+.cw-frame--desktop .cw-c-openings-first { display: flex; flex-direction: column; padding: var(--cw-space-4) var(--cw-space-5); }
+.cw-frame--desktop .cw-c-openings-rows { flex: 1; align-content: space-evenly; grid-template-columns: 56px 1fr 44px; gap: 6px 12px; margin-top: 14px; }
+.cw-frame--desktop .cw-c-openings-win { grid-column: 2 / 4; text-align: left; margin: -2px 0 6px; }
+.cw-c-openings-stack { display: flex; flex-direction: column; gap: var(--cw-space-3); }
+.cw-frame--desktop .cw-c-openings-tile { padding: 10px var(--cw-space-4); }
+.cw-frame--desktop .cw-c-openings-tile h3 { font-size: var(--cw-text-body); margin: 2px 0; }

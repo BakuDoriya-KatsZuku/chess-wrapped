@@ -97,7 +97,7 @@ export function Accounts({ accounts }: { accounts: AccountSummary[] }) {
             <span className="cw-chip__dot" aria-hidden="true" />
             {a.platform === 'chesscom' ? 'Chess.com' : 'Lichess'}
           </span>
-          <span className="cw-acct__user">@{a.username}</span>
+          <span className="cw-acct__user" title={`@${a.username}`}>@{a.username}</span>
         </span>
       ))}
     </div>

@@ -109,6 +109,7 @@ export default function App() {
       if (failed.length) {
         const errors: Partial<Record<Platform, string>> = {};
         for (const [platform, err] of failed) errors[platform] = accountErrorText(err, platform === 'chesscom' ? cc : li);
+        writeQuery(null);
         setScreen({ name: 'landing', errors, notice: null });
         return;
       }

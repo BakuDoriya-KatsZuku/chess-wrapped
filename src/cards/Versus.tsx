@@ -66,8 +66,8 @@ export default function VersusCard({ stats, layout, line, tone }: CardProps) {
     <div className="cw-c-versus-split" role="img" aria-label={splitLabel}>
       <div className="cw-c-versus-split__bar">
         {[a, b].map((s, i) => (
-          <i key={s.platform} className={`is-${s.platform}`} style={{ width: `${s.share}%` }}>
-            {i === 0 ? `${PLATFORM_NAME[s.platform]} ${s.share}%` : `${s.share}%`}
+          <i key={s.platform} className={`is-${s.platform}`} style={{ flex: `${s.share} 1 0`, minWidth: "max-content" }}>
+            {i === 0 && s.share >= 25 ? `${PLATFORM_NAME[s.platform]} ${s.share}%` : `${s.share}%`}
           </i>
         ))}
       </div>

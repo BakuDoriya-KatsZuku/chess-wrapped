@@ -112,7 +112,7 @@
 .cw-frame--mobile .cw-stage.cw-c-speeds { gap: var(--cw-space-3); justify-content: flex-end; padding-bottom: 6px; }
 .cw-frame--mobile .cw-c-speeds .cw-meme { margin-top: var(--cw-space-4); }
 .cw-c-speeds-hero-row { position: relative; display: flex; align-items: flex-end; gap: var(--cw-space-3); }
-.cw-c-speeds-bolt--inline { position: absolute; right: 18px; top: 0; width: 92px; height: 92px; --r: 12deg; transform: rotate(12deg); }
+.cw-c-speeds-bolt--inline { position: absolute; right: 6px; top: -28px; width: 76px; height: 76px; --r: 12deg; transform: rotate(12deg); }
 
 /* ---------- Desktop ---------- */
 .cw-frame--desktop .cw-c-speeds-bolt:not(.cw-c-speeds-bolt--inline) {

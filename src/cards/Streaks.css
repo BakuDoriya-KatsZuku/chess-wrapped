@@ -1,6 +1,6 @@
 /* Card 6: streaks and tilt. Classes prefixed cw-c-streaks-. */
 .cw-c-streaks-rook { color: var(--cw-paper); text-shadow: var(--cw-shadow-pop); animation: cw-pop var(--cw-dur-slow) var(--cw-ease-pop) both; }
-.cw-frame--mobile .cw-c-streaks-rook { right: 18px; top: 112px; font-size: 118px; --r: -10deg; transform: rotate(-10deg); }
+.cw-frame--mobile .cw-c-streaks-rook { right: 14px; top: 64px; font-size: 84px; z-index: 0; --r: -10deg; transform: rotate(-10deg); }
 .cw-frame--desktop .cw-c-streaks-rook { left: 400px; top: 112px; font-size: 210px; --r: -10deg; transform: rotate(-10deg); }
 
 .cw-c-streaks-streak { display: flex; flex-direction: column; gap: var(--cw-space-2); }

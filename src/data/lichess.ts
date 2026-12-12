@@ -21,6 +21,7 @@ interface LiPlayer {
   aiLevel?: number;
   rating?: number;
   ratingDiff?: number;
+  analysis?: { accuracy?: number };
 }
 export interface LiGame {
   id: string;
@@ -35,6 +36,8 @@ export interface LiGame {
   opening?: { eco: string; name: string };
   moves?: string;
   clocks?: number[];
+  clock?: { initial: number; increment: number };
+  analysis?: Array<{ eval?: number; mate?: number }>;
 }
 interface LiUser {
   id: string;
@@ -89,6 +92,8 @@ export function normalizeLichessGame(g: LiGame, userId: string): Game | VariantG
     }
   }
   const before = own.rating ?? null;
+  const accUser = own.analysis?.accuracy;
+  const accOpp = opp.analysis?.accuracy;
   return {
     id: `li:${g.id}`,
     platform: 'lichess',
@@ -108,10 +113,17 @@ export function normalizeLichessGame(g: LiGame, userId: string): Game | VariantG
       rating: opp.rating ?? null,
       isComputer: opp.aiLevel != null,
       isAnonymous: !opp.user && opp.aiLevel == null,
+      aiLevel: opp.aiLevel ?? null,
     },
     openingFamily: familyFromName(g.opening?.name),
     moves,
     userFinalClockSec,
+    timeControl: g.clock ? { baseSec: g.clock.initial, incSec: g.clock.increment } : null,
+    clocksCs: g.clocks && g.clocks.length ? g.clocks : null,
+    accuracy: accUser != null && accOpp != null ? { user: accUser, opp: accOpp } : null,
+    serverEvalsCp: g.analysis && g.analysis.length
+      ? g.analysis.map((a) => (a.mate != null ? Math.sign(a.mate) * (10000 - Math.abs(a.mate)) : a.eval ?? 0))
+      : null,
   };
 }
 
@@ -172,7 +184,8 @@ export async function fetchLichess(
     moves: 'true',
     opening: 'true',
     clocks: 'true',
-    evals: 'false',
+    evals: 'true',
+    accuracy: 'true',
     pgnInJson: 'false',
     tags: 'false',
   });

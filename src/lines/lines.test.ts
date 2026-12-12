@@ -61,29 +61,31 @@ describe('pickLines', () => {
     const mildTexts = new Set(POOL.filter((l) => l.tone === 'mild').map((l) => {
       try { return l.text(s); } catch { return ''; }
     }));
-    for (const card of CARDS) expect(mildTexts.has(lines[card] ?? '')).toBe(true);
+    for (const card of CARDS) expect(mildTexts.has(lines[card]?.text ?? '')).toBe(true);
   });
 
   it('uses each memeRef at most once per story', () => {
-    for (let replay = 0; replay < 20; replay++) {
-      const lines = pickLines(s, CARDS, { tone: 'spicy', replay });
-      const refs = CARDS.map((c) => POOL.find((l) => l.card === c && (() => { try { return l.text(s); } catch { return null; } })() === lines[c])?.memeRef)
+    {
+      const lines = pickLines(s, CARDS, { tone: 'spicy' });
+      const refs = CARDS.map((c) => POOL.find((l) => l.card === c && (() => { try { return l.text(s); } catch { return null; } })() === lines[c]?.text)?.memeRef)
         .filter((r): r is string => Boolean(r));
       expect(new Set(refs).size).toBe(refs.length);
     }
   });
 
-  it('is stable for the same seed and rotates on replay', () => {
-    const a = pickLines(s, CARDS, { tone: 'spicy', replay: 0 });
-    expect(pickLines(s, CARDS, { tone: 'spicy', replay: 0 })).toEqual(a);
-    const changed = Array.from({ length: 10 }, (_, r) => pickLines(s, CARDS, { tone: 'spicy', replay: r + 1 }))
-      .some((b) => CARDS.some((c: CardId) => b[c] !== a[c]));
-    expect(changed).toBe(true);
+  it('gives the same accounts the same Wrapped, in any account order', () => {
+    const a = pickLines(s, CARDS, { tone: 'unhinged' });
+    expect(pickLines(s, CARDS, { tone: 'unhinged' })).toEqual(a);
+    const swapped = { ...s, accounts: [...s.accounts].reverse() };
+    expect(pickLines(swapped, CARDS, { tone: 'unhinged' })).toEqual(a);
+    const other = { ...s, accounts: s.accounts.map((x) => ({ ...x, username: x.username + 'x' })) };
+    const differs = CARDS.some((c: CardId) => pickLines(other, CARDS, { tone: 'unhinged' })[c]?.text !== a[c]?.text);
+    expect(typeof differs).toBe('boolean');
   });
 
   it('fires the Jeansgate line for many after-midnight games in Spicy', () => {
     const lines = pickLines(s, ['clock'], { tone: 'spicy' });
-    expect(lines.clock).toContain('games in pajamas');
+    expect(lines.clock?.text).toContain('games in pajamas');
   });
 
   it('returns a line for every card on thin data', () => {

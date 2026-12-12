@@ -4,6 +4,9 @@ import { Frame, useLayout } from './Frame';
 import { Accounts, ArrowIcon, FooterHint, Header, Progress } from './chrome';
 import type { CardDef } from './types';
 import { useReducedMotion } from '../ui/useReducedMotion';
+import { CurrentLineContext } from './Meme';
+import type { PickedLine } from '../lines/pick';
+import { CardEgg } from '../eggs/CardEgg';
 
 const CARD_MS = 7000;
 const HOLD_MS = 250;
@@ -11,8 +14,8 @@ const HOLD_MS = 250;
 export interface StoryProps {
   stats: Stats;
   cards: CardDef[];
-  /** Picked line per card id. */
-  lines: Partial<Record<string, string | null>>;
+  /** Picked line (text + source) per card id. */
+  lines: Partial<Record<string, PickedLine | null>>;
   tone: Tone;
   onClose: () => void;
   onShare?: (card: CardDef) => void;
@@ -22,7 +25,20 @@ export interface StoryProps {
 
 export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0 }: StoryProps) {
   const layout = useLayout();
-  const [index, setIndex] = useState(startAt);
+  // The card list can change while the story plays (background work adds or removes cards),
+  // so the position is tracked by card id, not by index.
+  const [currentId, setCurrentId] = useState(cards[startAt]?.id ?? cards[0].id);
+  const lastIndex = useRef(0);
+  const found = cards.findIndex((c) => c.id === currentId);
+  const index = found >= 0 ? found : Math.min(lastIndex.current, cards.length - 1);
+  lastIndex.current = index;
+  const setIndex = useCallback((fn: (i: number) => number) => {
+    setCurrentId((id) => {
+      const cur = cards.findIndex((c) => c.id === id);
+      const next = fn(cur >= 0 ? cur : lastIndex.current);
+      return cards[next]?.id ?? id;
+    });
+  }, [cards]);
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const reduced = useReducedMotion();
@@ -38,7 +54,7 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
 
   const go = useCallback((delta: number) => {
     setIndex((i) => Math.max(0, Math.min(cards.length - 1, i + delta)));
-  }, [cards.length]);
+  }, [cards.length, setIndex]);
 
   // Reset the timer on every card change.
   useEffect(() => {
@@ -155,8 +171,11 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
         </>
       )}
       <div ref={headlineRef} key={card.id} className="cw-card-root">
-        <Card stats={stats} layout={layout} line={lines[card.id] ?? null} tone={tone} />
+        <CurrentLineContext.Provider value={{ text: lines[card.id]?.text ?? null, source: lines[card.id]?.source ?? null }}>
+          <Card stats={stats} layout={layout} line={lines[card.id]?.text ?? null} tone={tone} />
+        </CurrentLineContext.Provider>
       </div>
+      <CardEgg cardId={card.id} layout={layout} stats={stats} />
       {layout === 'mobile' ? (
         <div className="cw-platform-row"><Accounts accounts={stats.accounts} /></div>
       ) : (

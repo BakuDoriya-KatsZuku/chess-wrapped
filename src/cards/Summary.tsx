@@ -27,7 +27,9 @@ interface Tile { key: string; label: string; value: string; unit?: string; color
 
 export default function SummaryCard({ stats, layout, line, tone }: CardProps) {
   const desktop = layout === 'desktop';
-  const { replay, setTone, startOver } = useStoryActions();
+  const { replay, startOver } = useStoryActions();
+  // Tone panel is removed by the cards-B work package (the app plays one tone).
+  const setTone = (_t: Tone) => {};
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);

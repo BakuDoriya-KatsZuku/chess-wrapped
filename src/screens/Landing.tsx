@@ -24,6 +24,8 @@ export interface LandingProps {
   /** Page-level message, e.g. "No games for @name in 2026." */
   notice: string | null;
   onSubmit: (v: LandingValues) => void;
+  /** Opens the credits page (a subtle link on the landing). */
+  onCredits?: () => void;
 }
 
 const FIRST_YEAR = 2008;

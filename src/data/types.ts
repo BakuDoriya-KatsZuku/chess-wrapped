@@ -23,13 +23,33 @@ export interface Game {
   endReason: EndReason;
   userRatingBefore: number | null;
   userRatingAfter: number | null;
-  /** isAnonymous: a Lichess guest without an account (never a rival). */
-  opponent: { name: string; rating: number | null; isComputer: boolean; isAnonymous?: boolean };
+  /**
+   * rating: opponent's pre-game rating. Lichess gives it directly. Chess.com gives only the post-game
+   * rating, so it is estimated as post-game + the user's own rating change (ratingApprox = true).
+   * isAnonymous: a Lichess guest without an account (never a rival).
+   */
+  opponent: {
+    name: string;
+    rating: number | null;
+    ratingApprox?: boolean;
+    isComputer: boolean;
+    isAnonymous?: boolean;
+    /** Lichess AI level (1-8) when the opponent is Stockfish. */
+    aiLevel?: number | null;
+  };
   openingFamily: string | null;
   /** SAN moves without check marks, all plies. */
   moves: string[];
   /** User's clock (seconds) after their last move, when the source has clocks. */
   userFinalClockSec: number | null;
+  /** Base and increment in seconds; null for daily/correspondence or unknown. */
+  timeControl: { baseSec: number; incSec: number } | null;
+  /** Remaining clock after each ply in centiseconds (both sides, ply order); null when unknown. */
+  clocksCs: number[] | null;
+  /** Platform accuracy (0-100) when the site analysed the game. */
+  accuracy: { user: number; opp: number } | null;
+  /** Lichess server evals per ply (White view, centipawns; mate as +/-(10000 - n)); null when not analysed. */
+  serverEvalsCp: number[] | null;
 }
 
 export interface VariantGame {

@@ -26,6 +26,10 @@ function game(p: Partial<Game> & { at: string }): Game {
     openingFamily: 'Italian Game',
     moves: ['e4', 'e5'],
     userFinalClockSec: 30,
+    timeControl: { baseSec: 180, incSec: 0 },
+    clocksCs: null,
+    accuracy: null,
+    serverEvalsCp: null,
     ...p,
   };
 }

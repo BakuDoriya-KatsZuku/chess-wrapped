@@ -28,6 +28,8 @@ interface CcGame {
   end_time: number;
   start_time?: number;
   rated: boolean;
+  time_control?: string;
+  accuracies?: { white?: number; black?: number };
   time_class: 'bullet' | 'blitz' | 'rapid' | 'daily';
   rules: string;
   initial_setup?: string;
@@ -65,7 +67,7 @@ export function normalizeChesscomGame(g: CcGame, user: string): Game | VariantGa
   const { result, endReason } = chesscomResult(own.result, opp.result);
   const standard = g.rules === 'chess' && (!g.initial_setup || g.initial_setup === STANDARD_START);
   if (!standard) {
-    return { platform: 'chesscom', variant: g.rules === 'chess' ? 'chess960' : g.rules, color, result };
+    return { platform: 'chesscom', variant: g.rules === 'chess' ? 'fromPosition' : g.rules, color, result };
   }
   const pgn = g.pgn ? parsePgn(g.pgn) : { headers: {}, moves: [], clocks: [] };
   const endMs = g.end_time * 1000;
@@ -81,6 +83,13 @@ export function normalizeChesscomGame(g: CcGame, user: string): Game | VariantGa
       break;
     }
   }
+  const tc = /^(\d+)(?:\+(\d+))?$/.exec(g.time_control ?? '');
+  const timeControl = speed !== 'daily' && tc ? { baseSec: Number(tc[1]), incSec: Number(tc[2] ?? 0) } : null;
+  const clocksCs = speed !== 'daily' && pgn.clocks.some((c) => c != null)
+    ? pgn.clocks.map((c) => (c == null ? -1 : Math.round(c * 100)))
+    : null;
+  const ownAcc = isWhite ? g.accuracies?.white : g.accuracies?.black;
+  const oppAcc = isWhite ? g.accuracies?.black : g.accuracies?.white;
   return {
     id: `cc:${g.uuid ?? g.url}`,
     platform: 'chesscom',
@@ -95,10 +104,15 @@ export function normalizeChesscomGame(g: CcGame, user: string): Game | VariantGa
     endReason,
     userRatingBefore: null, // filled in after sorting (previous rated game in the same speed)
     userRatingAfter: own.rating ?? null,
-    opponent: { name: opp.username, rating: opp.rating ?? null, isComputer: false },
+    // Post-game rating for now; fillRatingBefore turns it into an approximate pre-game rating.
+    opponent: { name: opp.username, rating: opp.rating ?? null, ratingApprox: true, isComputer: false },
     openingFamily: familyFromMoves(pgn.moves),
     moves: pgn.moves,
     userFinalClockSec,
+    timeControl,
+    clocksCs,
+    accuracy: ownAcc != null && oppAcc != null ? { user: ownAcc, opp: oppAcc } : null,
+    serverEvalsCp: null,
   };
 }
 
@@ -106,13 +120,19 @@ function isGame(x: Game | VariantGame): x is Game {
   return (x as Game).id !== undefined;
 }
 
-/** Fills userRatingBefore with the previous rated game's rating in the same speed. */
+/**
+ * Fills userRatingBefore with the previous rated game's rating in the same speed, and turns the
+ * opponent's post-game rating into an approximate pre-game rating (post-game + the user's change).
+ */
 export function fillRatingBefore(games: Game[]) {
   const last: Partial<Record<Speed, number>> = {};
   for (const g of games) {
     if (!g.rated) continue;
     g.userRatingBefore = last[g.speed] ?? null;
     if (g.userRatingAfter != null) last[g.speed] = g.userRatingAfter;
+    if (g.opponent.rating != null && g.userRatingBefore != null && g.userRatingAfter != null) {
+      g.opponent.rating += g.userRatingAfter - g.userRatingBefore;
+    }
   }
 }
 

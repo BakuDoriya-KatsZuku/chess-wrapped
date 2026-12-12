@@ -1,4 +1,5 @@
 import type { CardId, Stats, Tone } from '../stats/types';
+import type { MemeSource } from '../story/Meme';
 import { monthName } from '../data/year';
 import { fmtDay, fmtN } from '../ui/format';
 
@@ -22,6 +23,8 @@ export interface Line {
   /** Safe for the default share image (Spicy or lower and no opponent name). */
   shareSafe: boolean;
   namesOpponent: boolean;
+  /** The chess reference behind the line (required for every line in the final pool). */
+  source?: MemeSource;
 }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));

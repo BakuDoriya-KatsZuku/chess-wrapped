@@ -35,15 +35,17 @@ describe('normalizeChesscomGame', () => {
     expect(g.endReason).toBe('checkmate');
     expect(g.startMs).toBe(Date.UTC(2026, 10, 3, 15, 15, 10));
     expect(g.durationSec).toBe(290);
-    expect(g.opponent).toEqual({ name: 'bob', rating: 1600, isComputer: false });
+    expect(g.opponent).toEqual({ name: 'bob', rating: 1600, ratingApprox: true, isComputer: false });
+    expect(g.clocksCs).toEqual([17900, 17800, 150, 17000]);
     expect(g.userRatingAfter).toBe(1500);
     expect(g.userFinalClockSec).toBe(1.5);
     expect(g.moves).toEqual(['e4', 'e5', 'Qh5', 'Nc6']);
   });
 
-  it('returns a variant record for chess960 and other rules', () => {
+  it('returns a variant record for custom positions and other rules', () => {
     expect(normalizeChesscomGame({ ...base, initial_setup: 'bqnrkrnb/pppppppp/8/8/8/8/PPPPPPPP/BQNRKRNB w KQkq - 0 1' }, 'alice'))
-      .toEqual({ platform: 'chesscom', variant: 'chess960', color: 'white', result: 'win' });
+      .toEqual({ platform: 'chesscom', variant: 'fromPosition', color: 'white', result: 'win' });
+    expect(normalizeChesscomGame({ ...base, rules: 'chess960' }, 'alice')).toMatchObject({ variant: 'chess960' });
     expect(normalizeChesscomGame({ ...base, rules: 'bughouse' }, 'alice')).toMatchObject({ variant: 'bughouse' });
   });
 
@@ -59,10 +61,16 @@ describe('normalizeChesscomGame', () => {
 describe('fillRatingBefore', () => {
   it('uses the previous rated game in the same speed', () => {
     const mk = (speed: Game['speed'], after: number, rated = true) =>
-      ({ speed, rated, userRatingAfter: after, userRatingBefore: null }) as Game;
+      ({ speed, rated, userRatingAfter: after, userRatingBefore: null, opponent: { name: 'x', rating: null, isComputer: false } }) as Game;
     const games = [mk('blitz', 1500), mk('bullet', 1300), mk('blitz', 1510), mk('blitz', 1490, false), mk('blitz', 1505)];
     fillRatingBefore(games);
     expect(games.map((g) => g.userRatingBefore)).toEqual([null, null, 1500, null, 1510]);
+  });
+  it('estimates the opponent pre-game rating from the user change', () => {
+    const g = { speed: 'blitz', rated: true, userRatingAfter: 1508, userRatingBefore: null, opponent: { name: 'o', rating: 1592, isComputer: false } } as Game;
+    const prev = { speed: 'blitz', rated: true, userRatingAfter: 1500, userRatingBefore: null, opponent: { name: 'p', rating: null, isComputer: false } } as Game;
+    fillRatingBefore([prev, g]);
+    expect(g.opponent.rating).toBe(1600);
   });
 });
 

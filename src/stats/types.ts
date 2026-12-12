@@ -1,4 +1,9 @@
 import type { Color, Platform, Speed } from '../data/types';
+import type {
+  BackgroundStats, BestGameStats, ChampionStats, FutureStats, KryptoniteStats, LearnStats, PercentileStats,
+  PersonalityStats, PiecesStats, PuzzleSessionStats, ShameStats, TrophiesStats, TwinStats, VariantsStats,
+} from './sections';
+export type * from './sections';
 
 export interface AccountSummary {
   platform: Platform;
@@ -36,6 +41,8 @@ export interface RatingLine {
   /** Last rating of each local day, in time order. */
   points: DatedValue[];
   games: number;
+  /** The account's second speed (10+ rated games), shown as a short note: "Blitz: +84 over 150 games". */
+  secondary: null | { speed: Speed; net: number; games: number; peak: number };
 }
 
 export interface OpponentRecord {
@@ -169,6 +176,22 @@ export interface Stats {
     victim: OpponentRecord | null;
     uniqueOpponents: number;
   };
+
+  // Sections added after milestone 1 (see ./sections.ts). Null = card does not play (yet).
+  pieces: PiecesStats | null;
+  variants: VariantsStats | null;
+  trophies: TrophiesStats | null;
+  shame: ShameStats | null;
+  bestGame: BestGameStats | null;
+  learn: LearnStats | null;
+  twin: TwinStats | null;
+  kryptonite: KryptoniteStats | null;
+  champion: ChampionStats | null;
+  personality: PersonalityStats | null;
+  puzzles: PuzzleSessionStats | null;
+  future: FutureStats | null;
+  percentiles: PercentileStats | null;
+  background: BackgroundStats;
 }
 
 export type CardId =
@@ -183,7 +206,18 @@ export type CardId =
   | 'giant'
   | 'openings'
   | 'rivals'
-  | 'summary';
+  | 'summary'
+  | 'pieces'
+  | 'variants'
+  | 'trophies'
+  | 'shame'
+  | 'best'
+  | 'learn'
+  | 'twin'
+  | 'champion'
+  | 'personality'
+  | 'puzzles'
+  | 'future';
 
 export type Tone = 'mild' | 'spicy' | 'unhinged';
 

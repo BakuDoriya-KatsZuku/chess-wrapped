@@ -1,4 +1,5 @@
 import type { DatedValue, Stats } from './types';
+import { sampleSections } from './sampleSections';
 
 /** Builds a smooth sample rating line through fixed anchor points (demo mode only). */
 function sampleLine(year: number, anchors: Array<[number, number, number]>): DatedValue[] {
@@ -86,11 +87,13 @@ export function sampleStats(year = 2026): Stats {
         {
           platform: 'chesscom', speed: 'blitz', start: 1182, end: 1398, net: 216,
           low: { rating: 1104, ms: d(1, 9) }, peak: { rating: 1436, ms: d(9, 22) }, games: 868,
+          secondary: { speed: 'bullet', net: 84, games: 612, peak: 1251 },
           points: sampleLine(year, [[0, 1, 1182], [1, 9, 1104], [6, 9, 1399], [8, 30, 1302], [9, 22, 1436], [11, 11, 1398]]),
         },
         {
           platform: 'lichess', speed: 'blitz', start: 1610, end: 1722, net: 112,
           low: { rating: 1571, ms: d(1, 11) }, peak: { rating: 1784, ms: d(9, 25) }, games: 485,
+          secondary: null,
           points: sampleLine(year, [[0, 1, 1610], [1, 11, 1571], [6, 1, 1690], [9, 25, 1784], [11, 11, 1722]]),
         },
       ],
@@ -119,5 +122,6 @@ export function sampleStats(year = 2026): Stats {
       victim: { name: 'blundermaster', platform: 'chesscom', wins: 11, losses: 0, draws: 0, games: 11 },
       uniqueOpponents: 2104,
     },
+    ...sampleSections(year),
   };
 }

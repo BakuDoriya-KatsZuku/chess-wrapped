@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import { PLATFORM_NAME } from '../app/run';
 import { FAMOUS_GAMES, type FamousGame } from '../data/famousGames';
 import type { FetchProgress, Platform } from '../data/types';
-import type { Tone } from '../stats/types';
+import type { PuzzleSessionStats, Tone } from '../stats/types';
 import { Frame, useLayout } from '../story/Frame';
 import { CloseIcon, Meme, Wordmark } from '../story/chrome';
 import { Board } from '../ui/Board';
@@ -26,7 +26,8 @@ export interface LoaderProps {
   note: string | null;
   /** Tone of the game captions. Falls back to the stored tone, then Spicy. */
   tone?: Tone;
-  onReady: () => void;
+  /** Called with the puzzle session (card C3) when the user played Solve mode, else null. */
+  onReady: (puzzles: PuzzleSessionStats | null) => void;
   onCancel: () => void;
 }
 
@@ -207,7 +208,7 @@ export default function Loader({ year, accounts, phase, progress, rateLimitWait,
       )}
       {note && <p className="cw-ld-note" role="status">{note}</p>}
       {phase === 'ready' && (
-        <button type="button" className="cw-cta cw-ld-ready" onClick={onReady} autoFocus>
+        <button type="button" className="cw-cta cw-ld-ready" onClick={() => onReady(null)} autoFocus>
           Your Wrapped is ready
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>

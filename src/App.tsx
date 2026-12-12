@@ -11,32 +11,27 @@ import { StoryActionsContext } from './story/actions';
 import { Story } from './story/Story';
 import Landing, { type LandingValues } from './screens/Landing';
 import Loader, { type LoaderPhase } from './screens/Loader';
+import type { StageContext } from './app/pipeline';
+import { runAnalysis } from './analysis';
+import { runEngine } from './analysis/engine';
+import { runStyle } from './analysis/style';
+import type { CardDef } from './story/types';
+import { shareCard, shareChallenge } from './share';
+import Compare from './share/Compare';
+import Credits from './eggs/Credits';
 
-const TONE_KEY = 'cw-tone';
-const TONES: Tone[] = ['mild', 'spicy', 'unhinged'];
-
-function storedTone(): Tone {
-  try {
-    const t = localStorage.getItem(TONE_KEY) as Tone | null;
-    return t && TONES.includes(t) ? t : 'spicy';
-  } catch {
-    return 'spicy';
-  }
-}
+/** The app plays one tone: the most unhinged one. Kept as a value so the line engine stays tone-aware. */
+const TONE: Tone = 'unhinged';
 
 function readQuery(): { values: LandingValues; autorun: boolean; demo: boolean } {
   const q = new URLSearchParams(window.location.search);
   const now = new Date().getFullYear();
   const y = Number(q.get('y'));
-  const t = q.get('t') as Tone | null;
-  // Unhinged (18+) needs the confirm step. A shared link may ask for it, but it only applies
-  // when this device already confirmed it; otherwise the run starts in Spicy.
-  const urlTone: Tone | null = t && TONES.includes(t) ? (t === 'unhinged' && storedTone() !== 'unhinged' ? 'spicy' : t) : null;
   const values: LandingValues = {
     chesscom: validateUsername('chesscom', q.get('cc') ?? '') ? '' : q.get('cc') ?? '',
     lichess: validateUsername('lichess', q.get('li') ?? '') ? '' : q.get('li') ?? '',
     year: Number.isInteger(y) && y >= 2008 && y <= now ? y : now,
-    tone: urlTone ?? storedTone(),
+    tone: TONE,
   };
   return { values, autorun: Boolean(values.chesscom || values.lichess), demo: q.has('demo') };
 }
@@ -48,7 +43,6 @@ function writeQuery(v: LandingValues | null) {
     if (v.chesscom) url.searchParams.set('cc', cleanUsername(v.chesscom));
     if (v.lichess) url.searchParams.set('li', cleanUsername(v.lichess));
     url.searchParams.set('y', String(v.year));
-    url.searchParams.set('t', v.tone);
   }
   window.history.replaceState(null, '', url);
 }
@@ -68,7 +62,7 @@ type Screen =
 export default function App() {
   const initial = useMemo(() => readQuery(), []);
   const [values, setValues] = useState<LandingValues>(initial.values);
-  const [tone, setToneState] = useState<Tone>(initial.values.tone);
+  const tone = TONE;
   const [replay, setReplay] = useState(0);
   const [screen, setScreen] = useState<Screen>(() =>
     initial.demo
@@ -76,19 +70,16 @@ export default function App() {
       : { name: 'landing', errors: {}, notice: null },
   );
   const abortRef = useRef<AbortController | null>(null);
-
-  const setTone = useCallback((t: Tone) => {
-    setToneState(t);
-    setValues((v) => ({ ...v, tone: t }));
-    try { localStorage.setItem(TONE_KEY, t); } catch { /* private mode */ }
-  }, []);
+  /** Stats patched by background stages while the story plays. */
+  const [liveStats, setLiveStats] = useState<Stats | null>(null);
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const start = useCallback(async (v: LandingValues) => {
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setValues(v);
-    setTone(v.tone);
     writeQuery(v);
     const cc = cleanUsername(v.chesscom);
     const li = cleanUsername(v.lichess);
@@ -115,29 +106,42 @@ export default function App() {
       }
       update(() => ({ phase: 'crunching' }));
       const withGames = res.accounts.filter((a) => a.games.length > 0);
-      if (withGames.length === 0) {
-        const onlyVariants = res.accounts.some((a) => a.variants.length > 0);
+      const onlyVariants = withGames.length === 0 && res.accounts.some((a) => a.variants.length > 0);
+      if (withGames.length === 0 && !onlyVariants) {
         const names = res.accounts.map((a) => `@${a.profile.username}`).join(' and ');
-        setScreen({
-          name: 'landing',
-          errors: {},
-          notice: onlyVariants
-            ? `No standard games for ${names} in ${v.year}. We only count standard chess for now.`
-            : `No games for ${names} in ${v.year}.`,
-        });
+        setScreen({ name: 'landing', errors: {}, notice: `No games for ${names} in ${v.year}.` });
         return;
       }
       const empty: AccountData[] = res.accounts.filter((a) => a.games.length === 0);
-      const note = empty.length
+      const note = empty.length && withGames.length
         ? `No ${v.year} games on ${PLATFORM_NAME[empty[0].profile.platform]}. We used ${PLATFORM_NAME[withGames[0].profile.platform]}.`
         : null;
-      const stats = computeStats(withGames, v.year);
-      update(() => ({ phase: 'ready', stats, note }));
+      const used = onlyVariants ? res.accounts.filter((a) => a.variants.length > 0) : withGames;
+      // Variant-only accounts still feed card C2 when the other account has standard games.
+      const all = onlyVariants ? used : res.accounts.filter((a) => a.games.length > 0 || a.variants.length > 0);
+      let current = computeStats(used, v.year);
+      const ctx: StageContext = {
+        accounts: all,
+        year: v.year,
+        signal: ctrl.signal,
+        getStats: () => current,
+        update: (patch) => {
+          if (ctrl.signal.aborted) return;
+          current = { ...current, ...patch, background: { ...current.background, ...patch.background } };
+          setLiveStats(current);
+        },
+      };
+      await runAnalysis(ctx);
+      if (ctrl.signal.aborted) return;
+      update(() => ({ phase: 'ready', stats: current, note }));
+      // Engine and opponent work continue in the background while the story plays.
+      void runEngine(ctx);
+      void runStyle(ctx);
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return;
       setScreen({ name: 'landing', errors: {}, notice: 'Something went wrong while reading your games. Try again.' });
     }
-  }, [setTone]);
+  }, []);
 
   // A shared link (?cc=...&li=...) reruns the same story.
   useEffect(() => {
@@ -147,24 +151,35 @@ export default function App() {
 
   const toLanding = useCallback(() => {
     abortRef.current?.abort();
+    setLiveStats(null);
     if (!initial.demo) writeQuery(null);
     setScreen({ name: 'landing', errors: {}, notice: null });
   }, [initial.demo]);
 
-  const stats = screen.name === 'story' ? screen.stats : null;
+  const stats = screen.name === 'story' ? (liveStats ?? screen.stats) : null;
   const cards = useMemo(() => (stats ? cardsFor(stats) : ALL_CARDS), [stats]);
+  // Lines are picked once per card list, so a card keeps its line while background work patches stats.
   const lines = useMemo(
-    () => (stats ? pickLines(stats, cards.map((c) => c.id), { tone, replay }) : {}),
-    [stats, cards, tone, replay],
+    () => (stats ? pickLines(stats, cards.map((c) => c.id), { tone }) : {}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cards, tone],
   );
   const actions = useMemo(() => ({
     replay: () => setReplay((r) => r + 1),
-    setTone,
     startOver: toLanding,
-  }), [setTone, toLanding]);
+    shareCard: (card: CardDef) => void shareCard(card, stats),
+    challenge: () => void shareChallenge(stats),
+    compare: () => setCompareOpen(true),
+    openCredits: () => setCreditsOpen(true),
+  }), [toLanding, stats]);
 
   if (screen.name === 'landing') {
-    return <Landing initial={values} errors={screen.errors} notice={screen.notice} onSubmit={start} />;
+    return (
+      <>
+        <Landing initial={values} errors={screen.errors} notice={screen.notice} onSubmit={start} onCredits={() => setCreditsOpen(true)} />
+        {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
+      </>
+    );
   }
   if (screen.name === 'loading') {
     const accounts = ([['chesscom', values.chesscom], ['lichess', values.lichess]] as Array<[Platform, string]>)
@@ -179,15 +194,21 @@ export default function App() {
         progress={screen.progress}
         rateLimitWait={screen.rateLimitWait}
         note={screen.note}
-        tone={tone}
-        onReady={() => screen.stats && setScreen({ name: 'story', stats: screen.stats })}
+        onReady={(puzzles) => {
+          if (!screen.stats) return;
+          const withPuzzles = puzzles ? { ...(liveStats ?? screen.stats), puzzles } : (liveStats ?? screen.stats);
+          setLiveStats(withPuzzles);
+          setScreen({ name: 'story', stats: withPuzzles });
+        }}
         onCancel={toLanding}
       />
     );
   }
   return (
     <StoryActionsContext.Provider value={actions}>
-      <Story key={replay} stats={screen.stats} cards={cards} lines={lines} tone={tone} onClose={toLanding} />
+      <Story key={replay} stats={stats!} cards={cards} lines={lines} tone={tone} onClose={toLanding} onShare={actions.shareCard} />
+      {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
+      {compareOpen && <Compare stats={stats!} onClose={() => setCompareOpen(false)} />}
     </StoryActionsContext.Provider>
   );
 }

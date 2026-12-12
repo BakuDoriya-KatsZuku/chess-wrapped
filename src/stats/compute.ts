@@ -2,6 +2,12 @@ import { SPEEDS, type AccountData, type Game, type Platform, type Speed } from '
 import type { DatedValue, OpeningStat, OpponentRecord, RatingLine, Stats, Streak } from './types';
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** Sections filled later by the replay, engine, style and puzzle stages (see src/app/pipeline.ts). */
+export const EMPTY_SECTIONS = {
+  pieces: null, variants: null, trophies: null, shame: null, bestGame: null, learn: null, twin: null,
+  kryptonite: null, champion: null, personality: null, puzzles: null, future: null, percentiles: null,
+} satisfies Partial<Stats>;
 const pct = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
 const localDayKey = (ms: number) => {
   const d = new Date(ms);
@@ -94,7 +100,25 @@ function ratingLine(platform: Platform, games: Game[]): RatingLine | null {
     if (r > peak.rating) peak = { rating: r, ms: g.endMs };
     perDay.set(localDayKey(g.endMs), { rating: r, ms: g.endMs });
   }
-  return { platform, speed, start, end, low, peak, net: end - start, points: [...perDay.values()], games: rated.length };
+  // Second speed: the next speed by rated games, with 10+ rated games.
+  let secondary: RatingLine['secondary'] = null;
+  const bySpeed = new Map<Speed, Game[]>();
+  for (const g of games) {
+    if (!g.rated || g.speed === speed || g.userRatingAfter == null) continue;
+    bySpeed.set(g.speed, [...(bySpeed.get(g.speed) ?? []), g]);
+  }
+  const next = [...bySpeed.entries()].sort((a, b) => b[1].length - a[1].length || SPEEDS.indexOf(a[0]) - SPEEDS.indexOf(b[0]))[0];
+  if (next && next[1].length >= 10) {
+    const gs = next[1];
+    const s0 = gs[0].userRatingBefore ?? gs[0].userRatingAfter!;
+    secondary = {
+      speed: next[0],
+      net: gs[gs.length - 1].userRatingAfter! - s0,
+      games: gs.length,
+      peak: Math.max(...gs.map((g) => g.userRatingAfter!)),
+    };
+  }
+  return { platform, speed, start, end, low, peak, net: end - start, points: [...perDay.values()], games: rated.length, secondary };
 }
 
 /** Turns fetched accounts into the numbers the M1 cards show. Games must be standard chess, already filtered to the year. */
@@ -355,5 +379,7 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
       facedBlack: enoughBlack ? openingStat(asBlack, (f) => !isDefence(f)) : null,
     },
     rivals: { nemesis, victim, uniqueOpponents: opp.size },
+    ...EMPTY_SECTIONS,
+    background: { engine: 'pending', engineProgress: null, opponents: 'pending', opponentsProgress: null },
   };
 }

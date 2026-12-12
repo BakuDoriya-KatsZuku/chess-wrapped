@@ -1,4 +1,5 @@
-import type { AccountSummary, Tone } from '../stats/types';
+import type { AccountSummary } from '../stats/types';
+export { Meme } from './Meme';
 import type { Layout } from './types';
 import { PLATFORM_NAME } from '../app/run';
 
@@ -102,28 +103,6 @@ export function Accounts({ accounts }: { accounts: AccountSummary[] }) {
         </span>
       ))}
     </div>
-  );
-}
-
-const FLAME = 'M12.5 1.5c.6 3.6 4.9 5.6 4.9 11a5.4 5.4 0 01-10.8 0c0-2.7 1.4-4.3 2.6-5.4.1 1.9.9 3 2 3.3.6-2.7-.5-5.4 1.3-8.9z';
-const TONE_LABEL: Record<Tone, string> = { mild: 'Mild', spicy: 'Spicy', unhinged: 'Unhinged' };
-
-/** The tilted meme sticker. Shows nothing when there is no line. */
-export function Meme({ line, tone, className, style }: {
-  line: string | null;
-  tone: Tone;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  if (!line) return null;
-  return (
-    <figure className={`cw-meme ${className ?? ''}`} style={style}>
-      <span className={`cw-meme__tag cw-meme__tag--${tone}`}>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={FLAME} /></svg>
-        {TONE_LABEL[tone]}
-      </span>
-      <p className="cw-meme__line">{line}</p>
-    </figure>
   );
 }
 

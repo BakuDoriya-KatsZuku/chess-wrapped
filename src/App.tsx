@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ALL_CARDS, cardsFor } from './cards';
-import { accountErrorText, cleanUsername, fetchAccounts, PLATFORM_NAME } from './app/run';
+import { accountErrorText, cleanUsername, fetchAccounts, PLATFORM_NAME, validateUsername } from './app/run';
 import type { AccountData, FetchProgress, Platform } from './data/types';
 import { isCurrentYear } from './data/year';
 import { pickLines } from './lines/pick';
@@ -29,11 +29,14 @@ function readQuery(): { values: LandingValues; autorun: boolean; demo: boolean }
   const now = new Date().getFullYear();
   const y = Number(q.get('y'));
   const t = q.get('t') as Tone | null;
+  // Unhinged (18+) needs the confirm step. A shared link may ask for it, but it only applies
+  // when this device already confirmed it; otherwise the run starts in Spicy.
+  const urlTone: Tone | null = t && TONES.includes(t) ? (t === 'unhinged' && storedTone() !== 'unhinged' ? 'spicy' : t) : null;
   const values: LandingValues = {
-    chesscom: q.get('cc') ?? '',
-    lichess: q.get('li') ?? '',
-    year: Number.isInteger(y) && y >= 2007 && y <= now ? y : now,
-    tone: t && TONES.includes(t) ? t : storedTone(),
+    chesscom: validateUsername('chesscom', q.get('cc') ?? '') ? '' : q.get('cc') ?? '',
+    lichess: validateUsername('lichess', q.get('li') ?? '') ? '' : q.get('li') ?? '',
+    year: Number.isInteger(y) && y >= 2008 && y <= now ? y : now,
+    tone: urlTone ?? storedTone(),
   };
   return { values, autorun: Boolean(values.chesscom || values.lichess), demo: q.has('demo') };
 }

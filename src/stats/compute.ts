@@ -121,9 +121,9 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
   const byMonth = Array(12).fill(0) as number[];
   const byDay = new Map<string, { ms: number; games: number }>();
   for (const g of all) {
-    byMonth[new Date(g.startMs).getMonth()]++;
-    const k = localDayKey(g.startMs);
-    const e = byDay.get(k) ?? { ms: g.startMs, games: 0 };
+    byMonth[new Date(g.endMs).getMonth()]++;
+    const k = localDayKey(g.endMs);
+    const e = byDay.get(k) ?? { ms: g.endMs, games: 0 };
     e.games++;
     byDay.set(k, e);
   }
@@ -182,10 +182,11 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
 
   // Streaks (computer games excluded)
   const human = all.filter((g) => !g.opponent.isComputer);
+  const live = human.filter((g) => g.speed !== 'daily');
   let afterLossN = 0, afterLossW = 0, afterWinN = 0, afterWinW = 0, quickRequeues = 0;
-  for (let i = 1; i < human.length; i++) {
-    const prev = human[i - 1];
-    const next = human[i];
+  for (let i = 1; i < live.length; i++) {
+    const prev = live[i - 1];
+    const next = live[i];
     const gap = next.startMs - prev.endMs;
     if (gap < 0 || gap > 30 * 60_000) continue; // session link: next game within 30 min
     if (prev.result === 'loss') {
@@ -204,8 +205,8 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
     .filter((l): l is RatingLine => l != null)
     .sort((a, b) => (a.platform === mainPlatform ? -1 : b.platform === mainPlatform ? 1 : 0));
   const months = Array.from({ length: 12 }, (_, m) => {
-    const gs = all.filter((g) => new Date(g.startMs).getMonth() === m);
-    const pm = primaryMain.filter((g) => new Date(g.startMs).getMonth() === m && g.userRatingBefore != null && g.userRatingAfter != null);
+    const gs = all.filter((g) => new Date(g.endMs).getMonth() === m);
+    const pm = primaryMain.filter((g) => new Date(g.endMs).getMonth() === m && g.userRatingBefore != null && g.userRatingAfter != null);
     return {
       month: m,
       games: gs.length,
@@ -261,6 +262,7 @@ export function computeStats(accounts: AccountData[], year: number, now = Date.n
   // Rivals (computers excluded, 3+ games)
   const opp = new Map<string, OpponentRecord>();
   for (const g of human) {
+    if (g.opponent.isAnonymous) continue;
     const key = `${g.platform}:${g.opponent.name.toLowerCase()}`;
     const r = opp.get(key) ?? { name: g.opponent.name, platform: g.platform, wins: 0, losses: 0, draws: 0, games: 0 };
     r.games++;

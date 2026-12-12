@@ -122,9 +122,10 @@ export const POOL: Line[] = [
   // 4 Clock habits
   L({ id: 'clock-m1', card: 'clock', memeRef: null, tone: 'mild', text: (s) => `Peak hours: ${hourLabel(s.clock.peakWindowStart)} to ${hourLabel(s.clock.peakWindowStart + 3)}. The board knows your schedule.` }),
   L({ id: 'clock-s1', card: 'clock', memeRef: null, tone: 'spicy', text: (s) => `${s.clock.tag}. Your sleep schedule plays the Bongcloud.` }),
+  L({ id: 'clock-u2', card: 'clock', memeRef: null, tone: 'unhinged', text: (s) => `${s.clock.tag}. Your circadian rhythm is in time trouble.` }),
   L({
     id: 'clock-u1', card: 'clock', memeRef: null, tone: 'unhinged',
-    text: (s) => `${fmtN(s.clock.afterMidnight)} games after midnight. Your sleep schedule resigned on move 1.`,
+    when: (s) => s.clock.afterMidnight >= 5, text: (s) => `${fmtN(s.clock.afterMidnight)} games after midnight. Your sleep schedule resigned on move 1.`,
   }),
   L({
     id: 'A1-s1', card: 'clock', memeRef: 'A1', tone: 'spicy', priority: 0.3,
@@ -166,7 +167,8 @@ export const POOL: Line[] = [
   // 6 Streaks and tilt
   L({ id: 'streaks-m1', card: 'streaks', memeRef: null, tone: 'mild', text: (s) => `Longest win streak: ${winStreak(s)}. Ride the wave.` }),
   L({ id: 'streaks-s1', card: 'streaks', memeRef: null, tone: 'spicy', text: (s) => `Best run: ${winStreak(s)} wins. Worst run: ${lossStreak(s)} losses. Balance, like all things should be.` }),
-  L({ id: 'streaks-u1', card: 'streaks', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.streaks.quickRequeues)} instant requeues after a loss. Your rating watched, helpless.` }),
+  L({ id: 'streaks-u2', card: 'streaks', memeRef: null, tone: 'unhinged', text: (s) => `Best run ${winStreak(s)}, worst run ${lossStreak(s)}. Your rating has mood swings and so do you.` }),
+  L({ id: 'streaks-u1', card: 'streaks', memeRef: null, tone: 'unhinged', when: (s) => s.streaks.quickRequeues >= 3, text: (s) => `${fmtN(s.streaks.quickRequeues)} instant requeues after a loss. Your rating watched, helpless.` }),
   L({
     id: 'A5-s1', card: 'streaks', memeRef: 'A5', tone: 'spicy', priority: 0.3,
     when: (s) => winStreak(s) >= 10, strength: (s) => ramp(winStreak(s), 10, 25),
@@ -280,8 +282,10 @@ export const POOL: Line[] = [
 
   // 15 Rivals (lines that name an opponent stay neutral; never unhinged)
   L({ id: 'rivals-m1', card: 'rivals', memeRef: null, tone: 'mild', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} different opponents this year. A few of them, many times.` }),
-  L({ id: 'rivals-s1', card: 'rivals', memeRef: null, tone: 'spicy', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents. Most of them forgot you. One of them did not.` }),
-  L({ id: 'rivals-u1', card: 'rivals', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents and you still found one to lose to on repeat.` }),
+  L({ id: 'rivals-s1', card: 'rivals', memeRef: null, tone: 'spicy', when: (s) => s.rivals.nemesis != null, text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents. Most of them forgot you. One of them did not.` }),
+  L({ id: 'rivals-s2', card: 'rivals', memeRef: null, tone: 'spicy', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents. Most were one-night stands. On the board.` }),
+  L({ id: 'rivals-u2', card: 'rivals', memeRef: null, tone: 'unhinged', text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents. You collect rating points like ex-friends.` }),
+  L({ id: 'rivals-u1', card: 'rivals', memeRef: null, tone: 'unhinged', when: (s) => s.rivals.nemesis != null, text: (s) => `${fmtN(s.rivals.uniqueOpponents)} opponents and you still found one to lose to on repeat.` }),
   L({
     id: 'D1972-s1', card: 'rivals', memeRef: 'D-1972', tone: 'spicy', priority: 0.2, namesOpponent: true,
     when: (s) => (s.rivals.nemesis?.games ?? 0) >= 10, strength: (s) => ramp(s.rivals.nemesis?.games ?? 0, 10, 50),
@@ -294,6 +298,10 @@ export const POOL: Line[] = [
   L({
     id: 'B2-s1', card: 'summary', memeRef: 'B2', tone: 'spicy', priority: 0.2, strength: () => 0.3,
     text: (s) => `Your ${s.year}, in one card. Nice game. Nice dress.`,
+  }),
+  L({
+    id: 'summary-s1', card: 'summary', memeRef: null, tone: 'spicy', priority: 0.2, strength: () => 0.3,
+    text: (s) => `${fmtN(s.volume.games)} games. Your ${s.year} in one card. Screenshot it before your rating changes.`,
   }),
   L({
     id: 'D1912-m1', card: 'summary', memeRef: 'D-1912', tone: 'mild', priority: 0.1, strength: () => 0.2,

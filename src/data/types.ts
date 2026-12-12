@@ -23,7 +23,8 @@ export interface Game {
   endReason: EndReason;
   userRatingBefore: number | null;
   userRatingAfter: number | null;
-  opponent: { name: string; rating: number | null; isComputer: boolean };
+  /** isAnonymous: a Lichess guest without an account (never a rival). */
+  opponent: { name: string; rating: number | null; isComputer: boolean; isAnonymous?: boolean };
   openingFamily: string | null;
   /** SAN moves without check marks, all plies. */
   moves: string[];

@@ -42,11 +42,15 @@ describe('normalizeLichessGame', () => {
       openingFamily: 'Sicilian Defense', userFinalClockSec: 2,
     });
     expect(g.moves).toEqual(['e4', 'c5', 'Nf3', 'd6', 'Bb5', 'Bd7']);
-    expect(g.opponent).toEqual({ name: 'Bob', rating: 1750, isComputer: false });
+    expect(g.opponent).toEqual({ name: 'Bob', rating: 1750, isComputer: false, isAnonymous: false });
   });
   it('flags computer opponents', () => {
     const g = normalizeLichessGame({ ...base, players: { ...base.players, black: { aiLevel: 5 } } }, 'alice') as Game;
-    expect(g.opponent).toEqual({ name: 'Stockfish level 5', rating: null, isComputer: true });
+    expect(g.opponent).toEqual({ name: 'Stockfish level 5', rating: null, isComputer: true, isAnonymous: false });
+  });
+  it('flags anonymous guests', () => {
+    const g = normalizeLichessGame({ ...base, players: { ...base.players, black: { rating: 1500 } } }, 'alice') as Game;
+    expect(g.opponent.isAnonymous).toBe(true);
   });
   it('skips aborted games and keeps variants apart', () => {
     expect(normalizeLichessGame({ ...base, status: 'aborted' }, 'alice')).toBeNull();

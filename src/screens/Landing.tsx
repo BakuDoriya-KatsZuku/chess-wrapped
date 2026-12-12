@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { isCurrentYear } from '../data/year';
 import type { Platform } from '../data/types';
 import type { Tone } from '../stats/types';
+import { PREVIEW } from './preview';
 import { Frame, useLayout } from '../story/Frame';
 import { BonusTag, Meme, Wordmark } from '../story/chrome';
 import { validateUsername } from '../app/run';
@@ -31,12 +32,6 @@ const TONES: Array<{ id: Tone; label: string }> = [
   { id: 'spicy', label: 'Spicy' },
   { id: 'unhinged', label: 'Unhinged' },
 ];
-/** One sample line per tone, from the meme bank. */
-const PREVIEW: Record<Tone, string> = {
-  mild: 'Somewhere, a mom is proud of your October.',
-  spicy: 'Lost 8 in a row and queued again. Magnus at least slammed the table.',
-  unhinged: 'Hung your queen 14 times. If you streamed, the simps would pay for this.',
-};
 const FIELDS: Array<{ platform: Platform; key: 'chesscom' | 'lichess'; label: string; dot: string }> = [
   { platform: 'chesscom', key: 'chesscom', label: 'Chess.com username', dot: 'cw-lp-dot--cc' },
   { platform: 'lichess', key: 'lichess', label: 'Lichess username', dot: 'cw-lp-dot--li' },

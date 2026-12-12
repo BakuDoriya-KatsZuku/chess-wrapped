@@ -129,6 +129,12 @@ describe('computeStats', () => {
     expect(cardsFor(s).map((c) => c.id)).toContain('versus');
   });
 
+  it('leaves anonymous guests out of rivals', () => {
+    const anon = li.map((g) => ({ ...g, opponent: { name: 'Anonymous', rating: null, isComputer: false, isAnonymous: true } }));
+    const a = computeStats([account('lichess', anon)], 2026, Date.parse('2026-12-12'));
+    expect(a.rivals).toEqual({ nemesis: null, victim: null, uniqueOpponents: 0 });
+  });
+
   it('plays the short story below 10 games', () => {
     const few = computeStats([account('lichess', li.slice(0, 5))], 2026, Date.parse('2026-12-12'));
     expect(cardsFor(few).map((c) => c.id)).toEqual(['intro', 'volume', 'results', 'summary']);

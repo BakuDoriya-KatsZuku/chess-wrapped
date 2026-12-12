@@ -107,6 +107,7 @@ export function normalizeLichessGame(g: LiGame, userId: string): Game | VariantG
       name: opp.user?.name ?? (opp.aiLevel ? `Stockfish level ${opp.aiLevel}` : 'Anonymous'),
       rating: opp.rating ?? null,
       isComputer: opp.aiLevel != null,
+      isAnonymous: !opp.user && opp.aiLevel == null,
     },
     openingFamily: familyFromName(g.opening?.name),
     moves,

@@ -12,11 +12,15 @@ export interface HttpOptions {
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => {
+    const onAbort = () => {
       clearTimeout(t);
       reject(new DOMException('Aborted', 'AbortError'));
-    }, { once: true });
+    };
+    const t = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 
@@ -26,6 +30,7 @@ async function waitWithCountdown(ms: number, opts: HttpOptions) {
     opts.onRateLimitWait?.(Math.ceil((end - Date.now()) / 1000));
     await sleep(Math.min(1000, end - Date.now()), opts.signal);
   }
+  opts.onRateLimitWait?.(0);
 }
 
 /**
@@ -48,9 +53,9 @@ export async function getResponse(url: string, opts: HttpOptions): Promise<Respo
       await waitWithCountdown(RETRY_WAITS_MS[attempt], opts);
       continue;
     }
-    if (res.status === 404) throw new AccountError(opts.platform, 'not_found', 'Not found');
+    if (res.status === 404 || res.status === 410) throw new AccountError(opts.platform, 'not_found', 'Not found');
     if (res.status >= 500) throw new AccountError(opts.platform, 'server', `HTTP ${res.status}`);
-    if (!res.ok) throw new AccountError(opts.platform, 'network', `HTTP ${res.status}`);
+    if (!res.ok) throw new AccountError(opts.platform, 'server', `HTTP ${res.status}`);
     return res;
   }
 }

@@ -69,6 +69,9 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      // Enter and Space activate the focused button or link; they do not navigate or pause.
+      const onControl = e.target instanceof Element && e.target.closest('button, a, [role=radio], select') != null;
+      if ((e.key === 'Enter' || e.key === ' ') && onControl && !(e.target as Element).classList.contains('cw-tapzone')) return;
       if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
       else if (e.key === ' ') { e.preventDefault(); setPaused((p) => !p); }
@@ -98,6 +101,14 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
     go(dir === 'next' ? 1 : -1);
   };
 
+  const onPointerCancel = () => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    if (heldRef.current) {
+      heldRef.current = false;
+      setPaused(false);
+    }
+  };
+
   const Card = card.Component;
   return (
     <Frame
@@ -122,7 +133,7 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
             aria-label="Previous card"
             onPointerDown={onPointerDown}
             onPointerUp={() => onPointerUp('prev')}
-            onPointerCancel={() => holdTimer.current && window.clearTimeout(holdTimer.current)}
+            onPointerCancel={onPointerCancel}
           />
           <button
             className="cw-tapzone cw-tapzone--next"
@@ -130,7 +141,7 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
             aria-label="Next card"
             onPointerDown={onPointerDown}
             onPointerUp={() => onPointerUp('next')}
-            onPointerCancel={() => holdTimer.current && window.clearTimeout(holdTimer.current)}
+            onPointerCancel={onPointerCancel}
           />
         </>
       ) : (

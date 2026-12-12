@@ -63,15 +63,23 @@ export function pickLines(stats: Stats, cards: CardId[], { tone, replay = 0, poo
     const best = Math.max(...candidates.map((c) => c.score));
     const band = candidates.filter((c) => c.score >= best - BAND).sort((a, b) => a.line.id.localeCompare(b.line.id));
     const seed = hash(`${accountKey}#${stats.year}#${card}#${tone}#${replay}`);
-    const chosen = band[seed % band.length].line;
+    // Try the seeded pick first, then the rest of the band, then every other candidate by score.
+    const rest = candidates.filter((c) => !band.includes(c)).sort((a, b) => b.score - a.score);
+    const start = seed % band.length;
+    const order = [...band.slice(start), ...band.slice(0, start), ...rest];
     let text: string | null = null;
-    try {
-      text = chosen.text(stats);
-    } catch {
-      text = null;
+    for (const { line } of order) {
+      try {
+        text = line.text(stats);
+      } catch {
+        text = null;
+      }
+      if (text) {
+        if (line.memeRef) used.add(line.memeRef);
+        break;
+      }
     }
     out[card] = text;
-    if (text && chosen.memeRef) used.add(chosen.memeRef);
   }
   return out;
 }

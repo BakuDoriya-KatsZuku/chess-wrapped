@@ -4,6 +4,7 @@ import { sampleStats } from '../stats/sample';
 import type { CardId, Stats, Tone } from '../stats/types';
 import { pickLines } from './pick';
 import { POOL } from './pool';
+import { PREVIEW } from '../screens/preview';
 
 const CARDS = ALL_CARDS.map((c) => c.id);
 const TONES: Tone[] = ['mild', 'spicy', 'unhinged'];
@@ -43,6 +44,12 @@ describe('line pool', () => {
       expect(text).not.toMatch(/undefined|NaN|\[object/);
       for (const re of BANNED) expect(text, l.id).not.toMatch(re);
     }
+  });
+});
+
+describe('landing preview copy', () => {
+  it('has no banned terms', () => {
+    for (const text of Object.values(PREVIEW)) for (const re of BANNED) expect(text).not.toMatch(re);
   });
 });
 

@@ -1,0 +1,88 @@
+/* Chess Wrapped - shared design tokens (Bold and playful direction).
+   Every mockup MUST link this file and use only these tokens for color, type, spacing, radius, and motion.
+   Fonts: load via <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"> */
+
+:root {
+  /* Base */
+  --cw-ink: #0e0b1f;          /* deep ink, primary dark text / dark card bg */
+  --cw-paper: #fff8ee;        /* warm off-white, light text / light card bg */
+  --cw-muted-on-dark: rgba(255, 248, 238, 0.72);
+  --cw-muted-on-light: rgba(14, 11, 31, 0.64);
+
+  /* Brand accents */
+  --cw-lime: #c6ff3d;
+  --cw-pink: #ff4fa3;
+  --cw-violet: #7b5cff;
+  --cw-orange: #ff7a1a;
+  --cw-cyan: #2de2e6;
+  --cw-yellow: #ffd23f;
+  --cw-red: #ff3b3b;
+  --cw-green: #25d07d;
+
+  /* Result semantics */
+  --cw-win: var(--cw-green);
+  --cw-loss: var(--cw-red);
+  --cw-draw: #a9a3c7;
+
+  /* Platform chips */
+  --cw-chesscom: #81b64c;
+  --cw-lichess: #f5f5f5;
+
+  /* Card gradients - each story card picks ONE */
+  --cw-grad-violet: linear-gradient(160deg, #7b5cff 0%, #ff4fa3 100%);
+  --cw-grad-lime: linear-gradient(160deg, #c6ff3d 0%, #2de2e6 100%);
+  --cw-grad-sunset: linear-gradient(160deg, #ff7a1a 0%, #ff4fa3 100%);
+  --cw-grad-ocean: linear-gradient(160deg, #2de2e6 0%, #7b5cff 100%);
+  --cw-grad-sun: linear-gradient(160deg, #ffd23f 0%, #ff7a1a 100%);
+  --cw-grad-night: linear-gradient(160deg, #0e0b1f 0%, #3a1f7a 100%);
+  --cw-grad-ember: linear-gradient(160deg, #ff3b3b 0%, #0e0b1f 100%);
+
+  /* Type */
+  --cw-font-display: "Unbounded", system-ui, sans-serif;   /* big numbers, headlines */
+  --cw-font-body: "Inter", system-ui, sans-serif;          /* labels, captions, body */
+  --cw-font-mono: "JetBrains Mono", ui-monospace, monospace; /* move notation, PGN, ratings */
+
+  --cw-text-hero: clamp(72px, 18vw, 160px);  /* single giant stat */
+  --cw-text-h1: clamp(36px, 8vw, 64px);
+  --cw-text-h2: clamp(24px, 5vw, 40px);
+  --cw-text-h3: 20px;
+  --cw-text-body: 16px;
+  --cw-text-caption: 13px;
+  --cw-weight-display: 900;
+  --cw-tracking-tight: -0.03em;
+
+  /* Spacing scale (4px base) */
+  --cw-space-1: 4px;
+  --cw-space-2: 8px;
+  --cw-space-3: 12px;
+  --cw-space-4: 16px;
+  --cw-space-5: 24px;
+  --cw-space-6: 32px;
+  --cw-space-7: 48px;
+  --cw-space-8: 64px;
+  --cw-space-9: 96px;
+
+  /* Radius */
+  --cw-radius-sm: 8px;
+  --cw-radius-md: 16px;
+  --cw-radius-lg: 28px;
+  --cw-radius-pill: 999px;
+
+  /* Elevation */
+  --cw-shadow-pop: 6px 6px 0 var(--cw-ink);  /* playful offset "sticker" shadow */
+  --cw-shadow-soft: 0 20px 60px rgba(14, 11, 31, 0.35);
+
+  /* Motion (document intended animation in mockups via CSS keyframes) */
+  --cw-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cw-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cw-dur-fast: 180ms;
+  --cw-dur-med: 420ms;
+  --cw-dur-slow: 900ms;
+  --cw-card-duration: 7s; /* auto-advance per story card */
+
+  /* Frames */
+  --cw-mobile-w: 390px;
+  --cw-mobile-h: 844px;
+  --cw-desktop-w: 1440px;
+  --cw-desktop-h: 900px;
+}

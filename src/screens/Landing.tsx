@@ -1,12 +1,13 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { isCurrentYear } from '../data/year';
 import type { Platform } from '../data/types';
-import type { Tone } from '../stats/types';
-import { PREVIEW } from './preview';
+import { ScreenEgg } from '../eggs/CardEgg';
 import { Frame, useLayout } from '../story/Frame';
-import { BonusTag, Meme, Wordmark } from '../story/chrome';
-import { validateUsername } from '../app/run';
-import { delay } from '../ui/format';
+import { BonusTag, Wordmark } from '../story/chrome';
+import { cleanUsername as cleanName, PLATFORM_NAME, validateUsername } from '../app/run';
+import { clearSavedData } from '../share/clearData';
+import { challengeView, type ChallengePayload } from '../share/challenge';
+import { delay, fmtN } from '../ui/format';
 import './shared.css';
 import './Landing.css';
 
@@ -14,7 +15,6 @@ export interface LandingValues {
   chesscom: string;
   lichess: string;
   year: number;
-  tone: Tone;
 }
 
 export interface LandingProps {
@@ -26,14 +26,11 @@ export interface LandingProps {
   onSubmit: (v: LandingValues) => void;
   /** Opens the credits page (a subtle link on the landing). */
   onCredits?: () => void;
+  /** A valid challenge link the visitor arrived with: shows the 00b banner and "Unwrap and compare". */
+  challenge?: ChallengePayload | null;
 }
 
 const FIRST_YEAR = 2008;
-const TONES: Array<{ id: Tone; label: string }> = [
-  { id: 'mild', label: 'Mild' },
-  { id: 'spicy', label: 'Spicy' },
-  { id: 'unhinged', label: 'Unhinged' },
-];
 const FIELDS: Array<{ platform: Platform; key: 'chesscom' | 'lichess'; label: string; dot: string }> = [
   { platform: 'chesscom', key: 'chesscom', label: 'Chess.com username', dot: 'cw-lp-dot--cc' },
   { platform: 'lichess', key: 'lichess', label: 'Lichess username', dot: 'cw-lp-dot--li' },
@@ -52,7 +49,7 @@ function yearOptions(selected: number): number[] {
   return years;
 }
 
-export default function Landing({ initial, errors, notice, onSubmit }: LandingProps) {
+export default function Landing({ initial, errors, notice, onSubmit, onCredits, challenge = null }: LandingProps) {
   const layout = useLayout();
   const uid = useId();
   const [v, setV] = useState(initial);
@@ -60,9 +57,7 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
   const [touched, setTouched] = useState<Partial<Record<Platform, boolean>>>({});
   /** Fields edited since the server error arrived; the old server error no longer applies. */
   const [edited, setEdited] = useState<Partial<Record<Platform, boolean>>>({});
-  const [confirming, setConfirming] = useState(false);
-  const confirmRef = useRef<HTMLButtonElement>(null);
-  const unhingedRef = useRef<HTMLInputElement>(null);
+  const [cleared, setCleared] = useState<string | null>(null);
   const fieldRefs = useRef<Partial<Record<Platform, HTMLInputElement | null>>>({});
 
   const invalid = validateUsername('chesscom', v.chesscom) || validateUsername('lichess', v.lichess);
@@ -75,33 +70,17 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
     if (first) fieldRefs.current[first.platform]?.focus();
   }, [errors]);
 
-  useEffect(() => {
-    if (confirming) confirmRef.current?.focus();
-  }, [confirming]);
-
-  const setTone = (tone: Tone) => {
-    if (tone === 'unhinged' && v.tone !== 'unhinged') setConfirming(true);
-    else {
-      setConfirming(false);
-      setV((s) => ({ ...s, tone }));
-    }
-  };
-  const closeConfirm = (turnOn: boolean) => {
-    setConfirming(false);
-    if (turnOn) setV((s) => ({ ...s, tone: 'unhinged' }));
-    unhingedRef.current?.focus();
+  const view = challenge ? challengeView(challenge) : null;
+  const clearData = () => {
+    void clearSavedData().then(({ keys, databases }) => {
+      setCleared(keys + databases > 0 ? 'Saved data cleared.' : 'Nothing was saved on this device.');
+    });
   };
 
   const fieldError = (platform: Platform): string | null => {
     if (errors[platform] && !edited[platform]) return errors[platform] ?? null;
     return touched[platform] ? validateUsername(platform, v[platform]) : null;
   };
-
-  const preview = (
-    <div className="cw-lp-preview" aria-live="polite">
-      <Meme key={v.tone} line={PREVIEW[v.tone]} tone={v.tone} className="cw-lp-meme" style={{ '--meme-delay': '300ms' } as CSSProperties} />
-    </div>
-  );
 
   const form = (
     <form
@@ -173,59 +152,85 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </div>
         </div>
-        <div role="radiogroup" aria-labelledby={`${uid}-tone`}>
-          <span className="cw-lp-label" id={`${uid}-tone`}>Joke level</span>
-          <div className="cw-lp-tone">
-            {TONES.map(({ id, label }) => (
-              <div key={id} className={`cw-lp-tone__opt cw-lp-tone__opt--${id}`}>
-                <input
-                  ref={id === 'unhinged' ? unhingedRef : undefined}
-                  type="radio"
-                  name={`${uid}-tone`}
-                  id={`${uid}-tone-${id}`}
-                  checked={v.tone === id}
-                  onChange={() => setTone(id)}
-                />
-                <label htmlFor={`${uid}-tone-${id}`}>{label}</label>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
-      {confirming && (
-        <div
-          className="cw-lp-confirm"
-          role="alertdialog"
-          aria-labelledby={`${uid}-confirm`}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') closeConfirm(false);
-          }}
-        >
-          <p id={`${uid}-confirm`}>Unhinged has 18+ jokes. Turn it on?</p>
-          <div className="cw-lp-confirm__btns">
-            <button type="button" ref={confirmRef} className="cw-lp-chip" onClick={() => closeConfirm(true)}>Turn it on</button>
-            <button type="button" className="cw-ghost" onClick={() => closeConfirm(false)}>Keep Spicy</button>
-          </div>
-        </div>
-      )}
-      {layout === 'mobile' && !confirming && (
-        <div className="cw-lp-previewbox">
-          <p className="cw-lp-preview__label">{TONES.find((t) => t.id === v.tone)?.label} sounds like</p>
-          {preview}
-        </div>
-      )}
       <button className="cw-cta cw-lp-submit" type="submit" disabled={Boolean(invalid) || empty}>
-        Unwrap my year
+        {view ? 'Unwrap and compare' : 'Unwrap my year'}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </button>
       <p className="cw-caption cw-lp-fine">
-        Public games only. Everything runs in your browser. Nothing gets posted anywhere.
-        {layout === 'desktop' && ' Watch famous games while it loads.'}
+        {view
+          ? `After your story you get a side-by-side card with @${view.name}. Public games only; your browser talks to Chess.com and Lichess directly.`
+          : 'Public games only. Everything runs in your browser. Nothing gets posted anywhere.'}
       </p>
     </form>
   );
 
-  const intro = (
+  const footer = (
+    <footer className={`cw-lp-foot${view ? ' cw-lp-foot--challenge' : ''}`}>
+      <p className="cw-caption cw-lp-privacy">
+        Your browser talks to Chess.com and Lichess directly. We have no server and keep no copy of your games. Jokes are unhinged. You were warned.
+      </p>
+      <div className="cw-lp-links">
+        <button type="button" className="cw-lp-link" onClick={clearData}>Clear saved data</button>
+        {onCredits && (
+          <button type="button" className="cw-lp-link cw-lp-link--made" onClick={onCredits}>
+            made with <span aria-hidden="true">&#9829;</span><span className="cw-sr">love</span>
+          </button>
+        )}
+      </div>
+      {cleared && <p className="cw-caption cw-lp-cleared" role="status">{cleared}</p>}
+    </footer>
+  );
+
+  const dare = view && (
+    <section className="cw-lp-dare" aria-label={`Challenge from @${view.name}`}>
+      <span className="cw-lp-ribbon">Challenge</span>
+      <p className="cw-lp-dare__who"><span className="cw-lp-avatar" aria-hidden="true">{view.name.charAt(0).toUpperCase()}</span>@{view.name}</p>
+      <h1 className="cw-lp-dare__h">challenged you.</h1>
+      <div className="cw-lp-dare__stat">
+        <p className="cw-lp-dare__big">{Math.round(view.winPct)}%</p>
+        <p className="cw-lp-dare__cap">their {view.year} win rate.<b>Beat it?</b></p>
+      </div>
+      <div className="cw-lp-dare__chips">
+        <span>{fmtN(view.games)} games</span>
+        {view.peak != null && <span>Peak {fmtN(view.peak)}</span>}
+        {view.champion && <span>Plays like {view.champion}</span>}
+      </div>
+    </section>
+  );
+
+  const youName = cleanName(v.chesscom) || cleanName(v.lichess);
+  const duel = view && (
+    <div className="cw-lp-duel">
+      <section className="cw-lp-pcard cw-lp-pcard--them" aria-label={`@${view.name}'s ${view.year}`}>
+        <p className="cw-lp-pcard__who"><span className="cw-lp-avatar" aria-hidden="true">{view.name.charAt(0).toUpperCase()}</span>@{view.name}</p>
+        <p className="cw-lp-pcard__big">{Math.round(view.winPct)}%</p>
+        <p className="cw-lp-pcard__cap">win rate in {view.year}</p>
+        <dl>
+          <dt>Games</dt><dd>{fmtN(view.games)}</dd>
+          {view.peak != null && <><dt>Peak rating</dt><dd>{fmtN(view.peak)}</dd></>}
+          <dt>Site</dt><dd>{PLATFORM_NAME[view.platform]}</dd>
+          {view.champion && <><dt>Plays like</dt><dd>{view.champion}</dd></>}
+        </dl>
+      </section>
+      <div className="cw-lp-vs" aria-hidden="true">VS</div>
+      <section className="cw-lp-pcard cw-lp-pcard--you" aria-label={`Your ${view.year}, not unwrapped yet`}>
+        <p className="cw-lp-pcard__who"><span className="cw-lp-avatar" aria-hidden="true">{(youName || 'You').charAt(0).toUpperCase()}</span>{youName ? `@${youName}` : 'You'}</p>
+        <p className="cw-lp-pcard__big">??%</p>
+        <p className="cw-lp-pcard__cap">Unwrap to find out</p>
+        <dl><dt>Games</dt><dd>?</dd><dt>Peak rating</dt><dd>?</dd><dt>Site</dt><dd>?</dd></dl>
+      </section>
+      <p className="cw-lp-duel__note">After your story: a side-by-side card you can send back to @{view.name}. Their numbers come from the link; we do not fetch their games.</p>
+    </div>
+  );
+
+  const intro = view ? (
+    <div className="cw-lp-intro cw-anim-rise">
+      <span className="cw-eyebrow cw-tag">You&apos;ve been challenged</span>
+      <h1 className="cw-h1 cw-lp-h1c"><span className="cw-lp-hl-pink">@{view.name}</span> challenged you.</h1>
+      <p className="cw-body cw-lp-lede">Their {view.year} win rate: {Math.round(view.winPct)}%. Beat it? Unwrap your year and we put you side by side.</p>
+    </div>
+  ) : (
     <div className="cw-lp-intro cw-anim-rise">
       <span className="cw-eyebrow cw-tag">{current ? 'Your year so far' : 'Your year in chess'}</span>
       <h1 className="cw-h1">
@@ -240,15 +245,17 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
 
   if (layout === 'mobile') {
     return (
-      <Frame layout="mobile" gradient="night" tone="dark" className="cw-lp">
+      <Frame layout="mobile" gradient="night" tone="dark" className={`cw-lp${view ? ' cw-lp--challenge' : ''}`}>
         <header className="cw-header">
           <Wordmark year={v.year} />
         </header>
         <div className="cw-deco cw-checker cw-lp-checks" aria-hidden="true" />
         <main className="cw-stage">
-          {intro}
+          {dare ?? intro}
           <div className="cw-anim-rise" style={delay(150)}>{form}</div>
+          {footer}
         </main>
+        <ScreenEgg screen="landing" layout={layout} onCredits={onCredits} />
       </Frame>
     );
   }
@@ -262,8 +269,9 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
         <div className="cw-lp-left">
           {intro}
           <div className="cw-anim-rise" style={delay(150)}>{form}</div>
+          {footer}
         </div>
-        <div className="cw-lp-fan">
+        {duel ?? <div className="cw-lp-fan">
           <div className="cw-lp-minis" role="img" aria-label="Preview of story cards">
           <div className="cw-lp-mini cw-lp-mini--a cw-bg-lime">
             <div className="cw-lp-mini__seg"><span className="on" /><span className="on" /><span /><span /><span /><span /></div>
@@ -287,10 +295,9 @@ export default function Landing({ initial, errors, notice, onSubmit }: LandingPr
             <p className="cw-lp-mini__txt">81% match.</p>
           </div>
           </div>
-          <p className="cw-lp-fan__label"><span className="cw-eyebrow cw-tag">{TONES.find((t) => t.id === v.tone)?.label} sounds like</span></p>
-          <div className="cw-lp-fan__meme">{preview}</div>
-        </div>
+        </div>}
       </main>
+      <ScreenEgg screen="landing" layout={layout} onCredits={onCredits} />
     </Frame>
   );
 }

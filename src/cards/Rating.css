@@ -45,3 +45,9 @@
 .cw-c-rating-detail { padding: var(--cw-space-3) var(--cw-space-6) var(--cw-space-4); }
 .cw-c-rating-detail .cw-c-rating-table { margin: 0; }
 .cw-frame--desktop .cw-c-rating-table td { font-size: var(--cw-text-body); padding: var(--cw-space-2) 0; line-height: 1.15; }
+
+/* Second-speed note per account: "Bullet: +84 over 612 games" */
+.cw-c-rating-notes { display: flex; flex-direction: column; gap: 2px; margin: var(--cw-space-2) 0 0; padding: 0; list-style: none; font-size: var(--cw-text-caption); font-weight: 600; line-height: 1.35; color: var(--cw-muted-on-dark); }
+.cw-c-rating-notes b { font-family: var(--cw-font-mono); color: var(--cw-lime); }
+.cw-frame--desktop .cw-c-rating-notes { font-size: var(--cw-text-body); }
+.cw-c-rating-notes b.is-neg { color: var(--cw-red); }

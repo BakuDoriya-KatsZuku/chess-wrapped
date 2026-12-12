@@ -1,0 +1,85 @@
+/* Card C3 While you waited (bonus). Ported from v2-{mobile,desktop}-C3-puzzles.html. Tokens only. */
+.cw-c-puz-head {
+  margin: 0;
+  font-family: var(--cw-font-display);
+  font-weight: var(--cw-weight-display);
+  font-size: var(--cw-fs-h2);
+  letter-spacing: var(--cw-tracking-tight);
+  line-height: 1.06;
+  outline: none;
+}
+.cw-c-puz-hero { outline: none; white-space: nowrap; }
+.cw-c-puz-heroline { display: flex; align-items: flex-end; gap: var(--cw-space-3); }
+.cw-c-puz-herosub { padding-bottom: 6px; font: 700 var(--cw-text-body)/1.4 var(--cw-font-body); }
+.cw-frame--mobile .cw-c-puz-hero { font-size: 72px; }
+.cw-frame--desktop .cw-c-puz-hero { font-size: 136px; }
+.cw-c-puz-glass {
+  align-self: flex-start;
+  margin: 0;
+  padding: var(--cw-space-2) var(--cw-space-3);
+  border-radius: var(--cw-radius-md);
+  background: var(--cw-glass);
+  font: 500 var(--cw-text-body)/1.4 var(--cw-font-body);
+}
+
+/* Result tiles */
+.cw-c-puz-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--cw-space-2); margin: 0; padding: 0; list-style: none; }
+.cw-c-puz-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--cw-space-2) 10px;
+  border: 2px solid var(--cw-ink);
+  border-radius: var(--cw-radius-md);
+  box-shadow: 3px 3px 0 var(--cw-ink);
+  background: var(--cw-paper);
+  color: var(--cw-ink);
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both;
+  animation-delay: calc(400ms + var(--i) * 90ms);
+}
+.cw-c-puz-tile.is-miss { background: color-mix(in srgb, var(--cw-ink) 8%, var(--cw-paper)); border-style: dashed; box-shadow: none; }
+.cw-c-puz-tile__n { font: 700 12px/1 var(--cw-font-mono); }
+.cw-c-puz-tile__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--cw-ink); }
+.cw-c-puz-tile.is-ok .cw-c-puz-tile__icon { background: var(--cw-green); }
+.cw-c-puz-tile.is-miss .cw-c-puz-tile__icon { background: var(--cw-paper); }
+.cw-c-puz-tile__icon svg { width: 18px; height: 18px; }
+.cw-c-puz-tile__glyph { position: absolute; right: 8px; bottom: 4px; font-size: 30px; opacity: 0.85; }
+.cw-frame--mobile .cw-c-puz-tile { height: 74px; }
+.cw-frame--desktop .cw-c-puz-tile { height: 132px; padding: var(--cw-space-3) var(--cw-space-4); box-shadow: 4px 4px 0 var(--cw-ink); }
+.cw-frame--desktop .cw-c-puz-tile.is-miss { box-shadow: none; }
+.cw-frame--desktop .cw-c-puz-tile__n { font-size: var(--cw-text-caption); }
+.cw-frame--desktop .cw-c-puz-tile__icon { width: 44px; height: 44px; }
+.cw-frame--desktop .cw-c-puz-tile__icon svg { width: 24px; height: 24px; }
+.cw-frame--desktop .cw-c-puz-tile__glyph { font-size: 56px; right: 14px; bottom: 8px; }
+
+/* Rating panel */
+.cw-c-puz-rating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cw-space-3);
+  padding: var(--cw-space-4);
+  border: 2px solid var(--cw-paper);
+  border-radius: var(--cw-radius-md);
+  background: var(--cw-ink);
+  color: var(--cw-paper);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--cw-paper) 30%, transparent);
+}
+.cw-c-puz-rating__l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cw-c-puz-k { font: 700 12px/1.1 var(--cw-font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cw-lime); }
+.cw-c-puz-cap { font: 600 var(--cw-text-caption)/1.35 var(--cw-font-body); }
+.cw-c-puz-big {
+  font-family: var(--cw-font-display);
+  font-weight: var(--cw-weight-display);
+  font-size: 36px;
+  letter-spacing: var(--cw-tracking-tight);
+  line-height: 0.95;
+  white-space: nowrap;
+  color: var(--cw-lime);
+}
+
+/* Layout */
+.cw-frame--mobile .cw-c-puz { gap: var(--cw-space-3); }
+.cw-frame--desktop .cw-c-puz-l { display: flex; flex-direction: column; gap: var(--cw-space-4); min-width: 0; }
+.cw-frame--desktop .cw-c-puz-r { display: flex; flex-direction: column; gap: var(--cw-space-5); min-width: 0; }

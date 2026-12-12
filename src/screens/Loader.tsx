@@ -1,14 +1,21 @@
 import { Chess } from 'chess.js';
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PLATFORM_NAME } from '../app/run';
-import { FAMOUS_GAMES, type FamousGame } from '../data/famousGames';
+import { FAMOUS_GAMES, playbackDelay, type FamousGame } from '../data/famousGames';
 import type { FetchProgress, Platform } from '../data/types';
-import type { PuzzleSessionStats, Tone } from '../stats/types';
+import { readMode, writeMode, type LoaderMode } from '../puzzles/mode';
+import { sessionStats, solvedCount } from '../puzzles/session';
+import { checkSquare } from '../puzzles/solve';
+import { usePuzzleGame } from '../puzzles/usePuzzleGame';
+import type { PuzzleSessionStats } from '../stats/types';
+import { ScreenEgg } from '../eggs/CardEgg';
 import { Frame, useLayout } from '../story/Frame';
 import { CloseIcon, Meme, Wordmark } from '../story/chrome';
 import { Board } from '../ui/Board';
 import { fmtN } from '../ui/format';
 import { useReducedMotion } from '../ui/useReducedMotion';
+import { solveCopy } from '../puzzles/copy';
+import { PuzzleBoard, PuzzleCredit, SessionDots, SolveActions, StreakPill } from './PuzzleParts';
 import './shared.css';
 import './Loader.css';
 
@@ -24,25 +31,14 @@ export interface LoaderProps {
   rateLimitWait: Partial<Record<Platform, number>>;
   /** E.g. "No 2026 games on Lichess. We used Chess.com." */
   note: string | null;
-  /** Tone of the game captions. Falls back to the stored tone, then Spicy. */
-  tone?: Tone;
+  /**
+   * The player's main-speed rating from the profile, once known. Solve mode starts its puzzles
+   * near it (1200 until it arrives). Optional: the App passes it when the profile request is done.
+   */
+  startRating?: number;
   /** Called with the puzzle session (card C3) when the user played Solve mode, else null. */
   onReady: (puzzles: PuzzleSessionStats | null) => void;
   onCancel: () => void;
-}
-
-const MOVE_MS = 1000;
-const START_HOLD_MS = 1200;
-const END_HOLD_MS = 4500;
-const TONE_KEY = 'cw-tone';
-
-function storedTone(): Tone {
-  try {
-    const t = localStorage.getItem(TONE_KEY);
-    return t === 'mild' || t === 'spicy' || t === 'unhinged' ? t : 'spicy';
-  } catch {
-    return 'spicy';
-  }
 }
 
 interface Snap {
@@ -58,23 +54,18 @@ function replay(game: FamousGame): Snap[] {
   const frames: Snap[] = [{ fen: chess.fen(), san: '', lastMove: null, check: null }];
   for (const san of game.moves) {
     const m = chess.move(san);
-    let check: string | null = null;
-    if (chess.inCheck()) {
-      for (const [r, row] of chess.board().entries()) {
-        for (const [c, sq] of row.entries()) {
-          if (sq && sq.type === 'k' && sq.color === chess.turn()) check = `${'abcdefgh'[c]}${8 - r}`;
-        }
-      }
-    }
-    frames.push({ fen: chess.fen(), san: m.san, lastMove: [m.from, m.to], check });
+    frames.push({ fen: chess.fen(), san: m.san, lastMove: [m.from, m.to], check: checkSquare(chess) });
   }
   return frames;
 }
 
 const moveLabel = (ply: number, san: string) => `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '...'}${san}`;
 
-/** Auto-plays the famous games: ~1 move per second, or one move per tap when motion is reduced. */
-function useWatch(reduced: boolean) {
+/**
+ * Auto-plays the famous games and moves on to the next one by itself, with a short pause on the
+ * final position. With reduced motion nothing plays by itself: one move per tap instead.
+ */
+function useWatch(enabled: boolean, reduced: boolean) {
   const [index, setIndex] = useState(0);
   const [ply, setPly] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -82,34 +73,29 @@ function useWatch(reduced: boolean) {
   const frames = useMemo(() => replay(game), [game]);
   const last = frames.length - 1;
 
-  const nextGame = useCallback(() => {
-    setIndex((i) => (i + 1) % FAMOUS_GAMES.length);
-    setPly(0);
-  }, []);
   const step = useCallback(() => {
-    if (ply >= last) nextGame();
-    else setPly(ply + 1);
-  }, [ply, last, nextGame]);
+    if (ply >= last) {
+      setIndex((i) => (i + 1) % FAMOUS_GAMES.length);
+      setPly(0);
+    } else {
+      setPly(ply + 1);
+    }
+  }, [ply, last]);
 
   useEffect(() => {
-    if (reduced || !playing) return;
-    const delay = ply === 0 ? START_HOLD_MS : ply >= last ? END_HOLD_MS : MOVE_MS;
-    const id = window.setTimeout(step, delay);
+    if (!enabled || reduced || !playing) return;
+    const id = window.setTimeout(step, playbackDelay(game, ply));
     return () => window.clearTimeout(id);
-  }, [reduced, playing, ply, last, step]);
+  }, [enabled, reduced, playing, game, ply, step]);
 
   return {
     index,
     game,
     ply,
     frame: frames[ply],
-    frames,
     playing: playing && !reduced,
     togglePlay: () => setPlaying((p) => !p),
     step,
-    nextGame,
-    skip: () => game.keyPly !== undefined && setPly(game.keyPly),
-    canSkip: game.keyPly !== undefined && ply < game.keyPly,
   };
 }
 
@@ -146,27 +132,71 @@ function progressText(p: FetchProgress): string {
 
 const SITE_CLASS: Record<Platform, string> = { chesscom: 'cw-ld-pill--cc', lichess: 'cw-ld-pill--li' };
 
-export default function Loader({ year, accounts, phase, progress, rateLimitWait, note, tone, onReady, onCancel }: LoaderProps) {
+const READY_ARROW = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+
+export default function Loader({ year, accounts, phase, progress, rateLimitWait, note, startRating, onReady, onCancel }: LoaderProps) {
   const layout = useLayout();
   const reduced = useReducedMotion();
-  const watch = useWatch(reduced);
-  const captionTone = tone ?? storedTone();
+  const [mode, setMode] = useState<LoaderMode>(readMode);
+  const solve = mode === 'solve';
+  const watch = useWatch(!solve, reduced);
+  const pz = usePuzzleGame(solve, startRating, reduced);
   const { game, ply, frame } = watch;
+  const ready = phase === 'ready';
+  const desktop = layout === 'desktop';
 
+  const switchMode = useCallback((m: LoaderMode) => {
+    setMode(m);
+    writeMode(m);
+  }, []);
+  /** "Your Wrapped is ready": the puzzle session goes to card C3 when any puzzle was finished. */
+  const open = () => onReady(sessionStats(pz.session));
+
+  // One stable key listener that always sees the latest state.
+  const onKey = useRef<(e: KeyboardEvent) => void>(() => undefined);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
+    onKey.current = (e) => {
+      if (e.key === 'Escape') {
+        if (!(solve && pz.escape())) onCancel();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (solve && pz.promo) {
+        if (k === 'q' || k === 'r' || k === 'b' || k === 'n') {
+          e.preventDefault();
+          pz.choosePromotion(k);
+        }
+        return;
+      }
+      // Enter belongs to a focused button or link; the letter shortcuts are free everywhere here.
+      const onControl = (e.target as HTMLElement | null)?.closest('button, a, input');
+      if (k === 'enter' && ready && !onControl) open();
+      else if (k === 's' && !solve) switchMode('solve');
+      else if (k === 'h' && solve) pz.hintMove();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onCancel]);
+  });
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKey.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
 
   const fraction = overallFraction(phase, progress, accounts);
   const waits = accounts.filter(({ platform }) => (rateLimitWait[platform] ?? 0) > 0);
   const total = Math.ceil(game.moves.length / 2);
   const boardLabel = `${game.title}, ${game.players}, ${ply === 0 ? 'starting position' : `after ${moveLabel(ply, frame.san)}`}`;
-  const desktop = layout === 'desktop';
   const upNext = (desktop ? [1, 2, 3] : [1, 2]).map((k) => FAMOUS_GAMES[(watch.index + k) % FAMOUS_GAMES.length]);
+
+  /** The big button. In Watch it sits in the progress card; in Solve it goes below the puzzle. */
+  const readyButton = (
+    <button type="button" className="cw-cta cw-ld-ready" onClick={open} autoFocus={!solve} data-component-id="loader-ready">
+      Your Wrapped is ready
+      {READY_ARROW}
+    </button>
+  );
 
   const status = (
     <div className="cw-ld-fetch" data-component-id="loader-progress">
@@ -207,42 +237,129 @@ export default function Loader({ year, accounts, phase, progress, rateLimitWait,
         </div>
       )}
       {note && <p className="cw-ld-note" role="status">{note}</p>}
-      {phase === 'ready' && (
-        <button type="button" className="cw-cta cw-ld-ready" onClick={() => onReady(null)} autoFocus>
-          Your Wrapped is ready
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </button>
-      )}
+      {ready && !solve && readyButton}
     </div>
   );
 
+  const header = (
+    <header className="cw-header">
+      <Wordmark year={year} />
+      <div className="cw-header__actions">
+        <button className="cw-iconbtn" type="button" aria-label="Cancel and go back" onClick={onCancel}><CloseIcon /></button>
+      </div>
+    </header>
+  );
+
+  // ---------- Solve ----------
+  if (solve) {
+    const copy = solveCopy(pz);
+    const readyBlock = ready && (
+      <div className="cw-pz-ready">
+        {readyButton}
+        <p>Finish this one first if you like. We&apos;ll wait.</p>
+      </div>
+    );
+    const meme = pz.meme && <Meme key={pz.puzzle?.id} line={pz.meme.line} className="cw-pz-meme" style={{ '--meme-delay': '0ms' } as CSSProperties} />;
+    const credit = <PuzzleCredit id={pz.puzzle?.id ?? null} />;
+    const toWatch = () => switchMode('watch');
+
+    if (!desktop) {
+      return (
+        <Frame layout="mobile" gradient="night" tone="dark" className="cw-ld cw-pz">
+          {header}
+          <main className="cw-stage">
+            {status}
+            <div className="cw-pz-meta">
+              <div className="cw-pz-meta__l">
+                <p className="cw-pz-meta__t" role="status">{copy.title}</p>
+                <p className="cw-pz-meta__s">{copy.sub}</p>
+              </div>
+              <StreakPill n={pz.session.streak} />
+            </div>
+            <div className="cw-pz-boardwrap"><PuzzleBoard g={pz} /></div>
+            <SolveActions g={pz} onWatch={toWatch} />
+            {pz.status === 'error' && <button type="button" className="cw-ghost" onClick={pz.retry}>Try again</button>}
+            {meme ?? credit}
+            {readyBlock}
+          </main>
+          <ScreenEgg screen="loader" layout={layout} />
+      </Frame>
+      );
+    }
+
+    const playingNow = pz.status === 'playing' || pz.status === 'opening' || pz.status === 'replying';
+    const picked = startRating === undefined
+      ? 'Starting around 1,200 until we know your rating.'
+      : `Picked near your ${fmtN(pz.session.start)} rating.`;
+    const lede = playingNow ? <>{pz.orientation === 'white' ? 'White' : 'Black'} to play. {picked}</> : copy.sub;
+    const tried = pz.session.log.length;
+    return (
+      <Frame layout="desktop" gradient="night" tone="dark" className="cw-ld cw-pz">
+        {header}
+        <main className="cw-stage">
+          <div className="cw-ld-left">
+            <span className="cw-eyebrow cw-tag">{pz.puzzle ? `Puzzle · rated ${fmtN(pz.puzzle.rating)}` : 'Puzzles'}</span>
+            <h1 className="cw-h1" role="status">{copy.title}</h1>
+            <p className="cw-body cw-ld-lede">{lede}</p>
+            {status}
+            {readyBlock}
+            {pz.status === 'error' && <button type="button" className="cw-ghost cw-pz-retry" onClick={pz.retry}>Try again</button>}
+            {meme}
+            {credit}
+          </div>
+          <div className="cw-ld-right cw-pz-right">
+            <div className="cw-pz-boardwrap"><PuzzleBoard g={pz} /></div>
+            <div className="cw-pz-panel">
+              <div className="cw-pz-streakslot"><StreakPill n={pz.session.streak} long /></div>
+              <div className="cw-pz-stats">
+                <div className="cw-sticker cw-pz-stat"><b>{solvedCount(pz.session)}/{tried}</b><span>solved</span></div>
+                <div className="cw-sticker cw-pz-stat"><b>{fmtN(pz.session.rating)}</b><span>puzzle rating</span></div>
+              </div>
+              <div>
+                <p className="cw-pz-meta__s cw-pz-session">This session</p>
+                <SessionDots g={pz} />
+              </div>
+              <SolveActions g={pz} onWatch={toWatch} />
+            </div>
+          </div>
+        </main>
+        <div className="cw-ld-foot">
+          <span className="cw-footer__hint">
+            {ready && <><span className="cw-kbd">Enter</span> open my Wrapped<span className="cw-footer__sep">&middot;</span></>}
+            <span className="cw-kbd">H</span> hint<span className="cw-footer__sep">&middot;</span>
+            <span className="cw-kbd">Esc</span> to cancel
+          </span>
+        </div>
+        <ScreenEgg screen="loader" layout={layout} />
+      </Frame>
+    );
+  }
+
+  // ---------- Watch ----------
   const board = (
     <div className={`cw-ld-boardwrap${reduced ? ' is-tappable' : ''}`} onClick={reduced ? watch.step : undefined}>
       <Board fen={frame.fen} lastMove={frame.lastMove} check={frame.check} label={boardLabel} />
     </div>
   );
 
-  const caption = (
-    <Meme
-      key={game.id}
-      line={captionTone === 'mild' ? game.caption.mild : game.caption.spicy}
-      tone={captionTone}
-      className="cw-ld-caption"
-    />
-  );
+  const caption = <Meme key={game.id} line={game.caption.spicy} className="cw-ld-caption" />;
 
   const controls = (
     <div className="cw-ld-controls">
       {reduced ? (
         <button type="button" className="cw-ghost" onClick={watch.step}>Next move</button>
       ) : (
-        <button type="button" className="cw-ghost" onClick={watch.togglePlay} aria-pressed={!watch.playing}>
-          {watch.playing ? 'Pause' : 'Play'}
-        </button>
+        <button type="button" className="cw-ghost" onClick={watch.togglePlay}>{watch.playing ? 'Pause' : 'Play'}</button>
       )}
-      <button type="button" className="cw-ghost" onClick={watch.nextGame}>Next game</button>
-      {watch.canSkip && <button type="button" className="cw-ghost" onClick={watch.skip}>Skip to the good part</button>}
     </div>
+  );
+
+  const toggle = (
+    <label className="cw-ld-mode" data-component-id="loader-mode">
+      <span>Solve puzzles while you wait</span>
+      <input type="checkbox" role="switch" checked={false} onChange={() => switchMode('solve')} />
+      <span className="cw-ld-switch" aria-hidden="true" />
+    </label>
   );
 
   const nextList = (
@@ -257,15 +374,6 @@ export default function Loader({ year, accounts, phase, progress, rateLimitWait,
         ))}
       </ol>
     </div>
-  );
-
-  const header = (
-    <header className="cw-header">
-      <Wordmark year={year} />
-      <div className="cw-header__actions">
-        <button className="cw-iconbtn" type="button" aria-label="Cancel and go back" onClick={onCancel}><CloseIcon /></button>
-      </div>
-    </header>
   );
 
   if (!desktop) {
@@ -286,17 +394,18 @@ export default function Loader({ year, accounts, phase, progress, rateLimitWait,
           <div className="cw-ld-stack">{board}</div>
           {caption}
           {controls}
+          {toggle}
           {/* The progress card grows with a note, a wait or the ready button; the list gives way. */}
-          {!(phase === 'ready' || waits.length > 0 || note) && nextList}
+          {!(ready || waits.length > 0 || note) && nextList}
         </main>
+        <ScreenEgg screen="loader" layout={layout} />
       </Frame>
     );
   }
 
-  // Desktop: left column = progress and up next, right = board with move list and caption.
+  // Desktop: left column = progress, mode switch and up next; right = board with move list and caption.
   const row = Math.ceil(ply / 2);
-  const rows = [row - 2, row - 1, row].filter((n) => n >= 1);
-  const rowsToShow = ply === 0 ? [] : rows;
+  const rowsToShow = ply === 0 ? [] : [row - 2, row - 1, row].filter((n) => n >= 1);
   return (
     <Frame layout="desktop" gradient="night" tone="dark" className="cw-ld">
       {header}
@@ -304,8 +413,8 @@ export default function Loader({ year, accounts, phase, progress, rateLimitWait,
         <div className="cw-ld-left">
           <span className="cw-eyebrow cw-tag">Hang tight</span>
           <h1 className="cw-h1">Unpacking your year.</h1>
-          <p className="cw-body cw-ld-lede">Big accounts take a little longer. Meanwhile, some famous games.</p>
           {status}
+          {toggle}
           {nextList}
         </div>
         <div className="cw-ld-right">
@@ -332,10 +441,12 @@ export default function Loader({ year, accounts, phase, progress, rateLimitWait,
       </main>
       <div className="cw-ld-foot">
         <span className="cw-footer__hint">
+          <span className="cw-kbd">S</span> switch to puzzles<span className="cw-footer__sep">&middot;</span>
           <span className="cw-kbd">Esc</span> to cancel
         </span>
       </div>
-    </Frame>
+      <ScreenEgg screen="loader" layout={layout} />
+      </Frame>
   );
 }
 

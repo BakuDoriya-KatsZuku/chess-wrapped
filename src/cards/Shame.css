@@ -1,0 +1,28 @@
+/* Card 12: hall of shame. Classes prefixed cw-c-shame-. Dark frame (ember). */
+.cw-frame--desktop .cw-c-shame-stage { grid-template-columns: 9fr 13fr; }
+/* Mobile: the stage lets taps fall through to the tap zones except on the game links. */
+.cw-frame--mobile.cw-card-shame .cw-stage { z-index: 5; pointer-events: none; }
+.cw-c-shame-open { align-self: flex-start; }
+
+.cw-c-shame-tallycap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px 0; }
+.cw-c-shame-tally { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px 12px; }
+.cw-c-shame-q { position: relative; display: grid; place-items: center; height: 34px; font-size: 26px; color: var(--cw-paper); animation: cw-c-shame-drop 520ms var(--cw-ease-pop) var(--delay) both; }
+.cw-c-shame-q::after { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 3px; border-radius: 2px; background: var(--cw-red); transform: rotate(-35deg); }
+@keyframes cw-c-shame-drop { from { transform: translateY(-28px) rotate(-18deg) scale(1.3); opacity: 0; } }
+
+.cw-c-shame-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cw-c-shame-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cw-c-shame-plaque { position: relative; padding: 10px 12px 12px; }
+.cw-c-shame-plaque .cwa-kicker { padding-right: 24px; }
+.cw-c-shame-rank { position: absolute; top: -10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--cw-red); color: var(--cw-ink); border: 2px solid var(--cw-ink); font-family: var(--cw-font-display); font-weight: 900; font-size: 12px; }
+.cw-c-shame-num { display: block; font-size: 30px; margin: 4px 0 2px; overflow-wrap: anywhere; }
+.cw-c-shame-num small { font-size: 14px; letter-spacing: 0; }
+
+.cw-frame--desktop .cw-c-shame-tally { grid-template-columns: repeat(14, 1fr); padding: 16px 20px; }
+.cw-frame--desktop .cw-c-shame-q { height: 44px; font-size: 34px; }
+.cw-frame--desktop .cw-c-shame-grid { gap: var(--cw-space-4); }
+.cw-frame--desktop .cw-c-shame-plaque { padding: 16px 20px 18px; }
+.cw-frame--desktop .cw-c-shame-plaque .cwa-cap { font-size: var(--cw-text-body); }
+.cw-frame--desktop .cw-c-shame-num { font-size: 52px; }
+.cw-frame--desktop .cw-c-shame-num small { font-size: 22px; }
+.cw-frame--desktop .cw-c-shame-rank { width: 32px; height: 32px; font-size: var(--cw-text-caption); }

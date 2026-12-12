@@ -13,10 +13,11 @@ import Landing, { type LandingValues } from './screens/Landing';
 import Loader, { type LoaderPhase } from './screens/Loader';
 import type { StageContext } from './app/pipeline';
 import { runAnalysis } from './analysis';
-import { runEngine } from './analysis/engine';
+import { runEngine, warmUpEngine } from './analysis/engine';
 import { runStyle } from './analysis/style';
 import type { CardDef } from './story/types';
 import { shareCard, shareChallenge } from './share';
+import { challengeFromHash } from './share/challenge';
 import Compare from './share/Compare';
 import Credits from './eggs/Credits';
 
@@ -26,14 +27,24 @@ const TONE: Tone = 'unhinged';
 function readQuery(): { values: LandingValues; autorun: boolean; demo: boolean } {
   const q = new URLSearchParams(window.location.search);
   const now = new Date().getFullYear();
-  const y = Number(q.get('y'));
+  // A challenge link (#c=...) preselects the challenger's year unless the query sets one.
+  const y = Number(q.get('y') ?? challengeFromHash(window.location.hash)?.y);
   const values: LandingValues = {
     chesscom: validateUsername('chesscom', q.get('cc') ?? '') ? '' : q.get('cc') ?? '',
     lichess: validateUsername('lichess', q.get('li') ?? '') ? '' : q.get('li') ?? '',
     year: Number.isInteger(y) && y >= 2008 && y <= now ? y : now,
-    tone: TONE,
   };
   return { values, autorun: Boolean(values.chesscom || values.lichess), demo: q.has('demo') };
+}
+
+/** Loader puzzles start at the busiest account's best current rating in blitz/rapid/bullet. */
+function puzzleStartRating(progress: Partial<Record<Platform, FetchProgress>>): number | undefined {
+  for (const p of Object.values(progress)) {
+    const r = p?.ratings;
+    const pick = r?.blitz ?? r?.rapid ?? r?.bullet ?? r?.classical ?? r?.daily;
+    if (pick) return pick;
+  }
+  return undefined;
 }
 
 function writeQuery(v: LandingValues | null) {
@@ -74,6 +85,10 @@ export default function App() {
   const [liveStats, setLiveStats] = useState<Stats | null>(null);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  /** Challenge link the visitor arrived with (#c=...). Invalid payloads are ignored. */
+  const challenge = useMemo(() => challengeFromHash(window.location.hash), []);
+  /** The player's fetched accounts, for the head-to-head record in Compare. */
+  const accountsRef = useRef<AccountData[]>([]);
 
   const start = useCallback(async (v: LandingValues) => {
     abortRef.current?.abort();
@@ -84,6 +99,8 @@ export default function App() {
     const cc = cleanUsername(v.chesscom);
     const li = cleanUsername(v.lichess);
     setScreen({ name: 'loading', phase: 'fetching', progress: {}, rateLimitWait: {}, note: null, stats: null });
+    // Load the 7 MB engine while the games download, so it is ready when the story starts.
+    void Promise.resolve().then(warmUpEngine).catch(() => {});
 
     const update = (fn: (s: Extract<Screen, { name: 'loading' }>) => Partial<Extract<Screen, { name: 'loading' }>>) =>
       setScreen((s) => (s.name === 'loading' && !ctrl.signal.aborted ? { ...s, ...fn(s) } : s));
@@ -119,6 +136,7 @@ export default function App() {
       const used = onlyVariants ? res.accounts.filter((a) => a.variants.length > 0) : withGames;
       // Variant-only accounts still feed card C2 when the other account has standard games.
       const all = onlyVariants ? used : res.accounts.filter((a) => a.games.length > 0 || a.variants.length > 0);
+      accountsRef.current = all;
       let current = computeStats(used, v.year);
       const ctx: StageContext = {
         accounts: all,
@@ -167,16 +185,16 @@ export default function App() {
   const actions = useMemo(() => ({
     replay: () => setReplay((r) => r + 1),
     startOver: toLanding,
-    shareCard: (card: CardDef) => void shareCard(card, stats),
+    shareCard: (card: CardDef) => void shareCard(card, stats, lines[card.id]?.text ?? null),
     challenge: () => void shareChallenge(stats),
     compare: () => setCompareOpen(true),
     openCredits: () => setCreditsOpen(true),
-  }), [toLanding, stats]);
+  }), [toLanding, stats, lines]);
 
   if (screen.name === 'landing') {
     return (
       <>
-        <Landing initial={values} errors={screen.errors} notice={screen.notice} onSubmit={start} onCredits={() => setCreditsOpen(true)} />
+        <Landing initial={values} errors={screen.errors} notice={screen.notice} onSubmit={start} onCredits={() => setCreditsOpen(true)} challenge={challenge} />
         {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
       </>
     );
@@ -194,6 +212,7 @@ export default function App() {
         progress={screen.progress}
         rateLimitWait={screen.rateLimitWait}
         note={screen.note}
+        startRating={puzzleStartRating(screen.progress)}
         onReady={(puzzles) => {
           if (!screen.stats) return;
           const withPuzzles = puzzles ? { ...(liveStats ?? screen.stats), puzzles } : (liveStats ?? screen.stats);
@@ -208,7 +227,7 @@ export default function App() {
     <StoryActionsContext.Provider value={actions}>
       <Story key={replay} stats={stats!} cards={cards} lines={lines} tone={tone} onClose={toLanding} onShare={actions.shareCard} />
       {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
-      {compareOpen && <Compare stats={stats!} onClose={() => setCompareOpen(false)} />}
+      {compareOpen && <Compare stats={stats!} accounts={accountsRef.current} challenge={challenge} onClose={() => setCompareOpen(false)} />}
     </StoryActionsContext.Provider>
   );
 }

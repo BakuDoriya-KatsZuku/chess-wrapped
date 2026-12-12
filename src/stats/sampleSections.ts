@@ -1,5 +1,8 @@
 import type { Stats } from './types';
 import type { GameRef } from './sections';
+import { BADGES } from '../analysis/badges';
+
+const DEMO_BADGE_COUNTS: Record<number, number> = { 1: 7, 2: 1, 4: 3, 6: 2, 11: 214, 15: 1, 18: 9, 21: 4, 23: 6, 24: 14, 25: 1, 27: 1 };
 
 /**
  * Demo values for the post-milestone-1 sections (the sample player @knightrider42 from the design brief).
@@ -42,7 +45,13 @@ export function sampleSections(year: number): Pick<Stats,
     trophies: {
       unlocked: 12,
       total: 30,
-      badges: [],
+      // Demo cabinet: 12 of the 30 badges, counts picked to look like a busy year (cards-a work package).
+      badges: BADGES.map((b) => ({
+        ...b,
+        unlocked: b.id in DEMO_BADGE_COUNTS,
+        count: DEMO_BADGE_COUNTS[b.id] ?? 0,
+        ...(b.id in DEMO_BADGE_COUNTS ? { game: ref({ opponent: 'quickdraw_kid', ms: d(b.id % 12, 3 + b.id) }) } : {}),
+      })),
       fastestMate: { ...ref({ opponent: 'quickdraw_kid', opponentRating: 1320, ms: d(3, 2) }), moves: 9 },
       longestGame: { ...ref({ opponent: 'endgame_enjoyer', opponentRating: 1402, ms: d(8, 14), speed: 'rapid' }), moves: 142 },
     },
@@ -55,20 +64,20 @@ export function sampleSections(year: number): Pick<Stats,
     },
     bestGame: {
       ...ref({}),
-      opening: 'Italian Game',
-      keyPly: 41,
-      keyMoveSan: 'Rxf7',
-      fenBefore: 'r1b2rk1/pp3ppp/2n1pq2/3p4/3P4/2PB1N2/P1Q2PPP/R4RK1 w - - 0 21',
+      opening: 'Philidor Defense',
+      keyPly: 31,
+      keyMoveSan: 'Qb8+',
+      fenBefore: '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16',
       accuracy: 94.2,
       brilliant: true,
       byMate: true,
       engine: true,
-      moves: 27,
+      moves: 17,
     },
     learn: {
       ...ref({ opponent: 'pawnstorm_99', opponentRating: 1442, ms: d(9, 4), color: 'black' }),
       opening: 'Sicilian Defense',
-      ply: 54,
+      ply: 56,
       fen: 'r4rk1/pp3ppp/2p5/4q3/4P3/2N5/PPP2QPP/R4RK1 b - - 0 28',
       playedSan: 'Qd4',
       bestSan: 'Qc5',
@@ -82,7 +91,7 @@ export function sampleSections(year: number): Pick<Stats,
     champion: {
       best: { id: 'alekhine', name: 'Alexander Alekhine', list: 'open', match: 81, traits: ['attack the king', 'open the centre', 'sacrifice for initiative'], reign: '1927-35, 1937-46' },
       runnerUp: { id: 'ju-wenjun', name: 'Ju Wenjun', list: 'women', match: 76, traits: ['steady structure', 'castle early', 'convert the endgame'], reign: '2018-' },
-      credit: 'Games: Lichess broadcasts (CC BY-SA 4.0) and games published before 1931.',
+      credit: 'Champion styles: games from Lichess broadcasts (CC BY-SA 4.0) and games played before 1931 (public domain). No games are shipped, only numbers.',
     },
     personality: {
       title: 'The Caffeinated Tactician',
@@ -94,7 +103,14 @@ export function sampleSections(year: number): Pick<Stats,
         { key: 'climber', name: 'Climber', blurb: '+216 in blitz this year.', score: 1.2 },
       ],
     },
-    puzzles: { solved: 7, tried: 9, rating: 1540, bestRating: 1588 },
+    puzzles: {
+      solved: 7, tried: 9, rating: 1540, bestRating: 1588,
+      log: [
+        { id: 'sample01', solved: true, piece: 'n' }, { id: 'sample02', solved: true, piece: 'q' }, { id: 'sample03', solved: true, piece: 'r' },
+        { id: 'sample04', solved: false, piece: 'b' }, { id: 'sample05', solved: true, piece: 'n' }, { id: 'sample06', solved: true, piece: 'k' },
+        { id: 'sample07', solved: true, piece: 'q' }, { id: 'sample08', solved: false, piece: 'p' }, { id: 'sample09', solved: true, piece: 'r' },
+      ],
+    },
     future: {
       tips: [
         { key: 'tilt', title: 'Take a break after two losses', detail: 'After two losses in a row you win 38%, against 49% overall.', games: 212 },
@@ -108,7 +124,7 @@ export function sampleSections(year: number): Pick<Stats,
       prediction: { platform: 'chesscom', speed: 'blitz', from: 1398, to: 1512 },
       whatIf: { blockStart: 0, rating: 1904, gain: 506 },
     },
-    percentiles: { games: 94, hours: 92, topSpeedShare: 61, longestWinStreak: 97, busiestDay: 96, source: `Benchmark: Lichess open database, ${year}` },
+    percentiles: { games: 94, hours: 92, topSpeedShare: 61, longestWinStreak: 97, busiestDay: 96, source: 'Benchmark: sample of the Lichess open database, Nov 2026' },
     background: { engine: 'done', engineProgress: null, opponents: 'done', opponentsProgress: null },
   };
 }

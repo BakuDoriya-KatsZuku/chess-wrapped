@@ -140,3 +140,24 @@
   color: var(--cw-muted-on-light);
 }
 .cw-c-speeds-thead span:nth-child(n+4) { text-align: right; }
+
+/* Percentile strip (mobile) and meter panel (desktop). Ported from v2-{mobile,desktop}-03-speeds.html. */
+.cw-c-speeds-pctl { display: flex; align-items: center; gap: var(--cw-space-3); margin: 0; padding: var(--cw-space-2) var(--cw-space-3); border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-sm); background: var(--cw-pink); font-weight: 600; font-size: var(--cw-text-caption); line-height: 1.3; }
+.cw-c-speeds-pctl b { font: 900 var(--cw-text-body) var(--cw-font-display); white-space: nowrap; }
+.cw-c-speeds-bench { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--cw-muted-on-light); }
+.cw-c-speeds-meter { padding: var(--cw-space-4) var(--cw-space-6) var(--cw-space-5); }
+.cw-c-speeds-mtrack { position: relative; height: 20px; margin: calc(var(--cw-space-6) + var(--cw-space-3)) 0 var(--cw-space-2); border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-pill); background: color-mix(in srgb, var(--cw-ink) 12%, transparent); }
+.cw-c-speeds-mtrack::before { content: ""; position: absolute; inset: 0 0 0 var(--at); border-radius: 0 var(--cw-radius-pill) var(--cw-radius-pill) 0; background: var(--cw-pink); }
+.cw-c-speeds-pin { position: absolute; left: clamp(64px, var(--at), calc(100% - 64px)); top: -34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 1.2s both; }
+.cw-c-speeds-pin b { padding: 2px var(--cw-space-2); border-radius: var(--cw-radius-sm); background: var(--cw-ink); color: var(--cw-paper); font: 700 var(--cw-text-caption) var(--cw-font-mono); white-space: nowrap; }
+.cw-c-speeds-pin i { width: 3px; height: 34px; background: var(--cw-ink); }
+.cw-c-speeds-mscale { display: flex; justify-content: space-between; font: 700 var(--cw-text-caption) var(--cw-font-mono); color: var(--cw-muted-on-light); }
+.cw-c-speeds-meter .cw-c-speeds-bench { margin-top: var(--cw-space-2); }
+.cw-frame--desktop .cw-c-speeds-col:not(.cw-c-speeds-col--left) { gap: var(--cw-space-4); }
+.cw-c-speeds-pctl small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; opacity: 0.8; }
+.cw-frame--mobile .cw-c-speeds-row { min-height: 40px; }
+/* Mobile with the percentile strip: tighter, so the card still fits. */
+.cw-frame--mobile .cw-c-speeds.has-pct { gap: var(--cw-space-2); }
+.cw-frame--mobile .cw-c-speeds.has-pct .cw-hero { font-size: 60px; }
+.cw-frame--mobile .cw-c-speeds.has-pct .cw-c-speeds-panel { gap: var(--cw-space-2); padding: var(--cw-space-3); }
+.cw-frame--mobile .cw-c-speeds.has-pct .cw-c-speeds-row { min-height: 36px; }

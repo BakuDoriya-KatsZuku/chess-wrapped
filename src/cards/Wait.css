@@ -1,0 +1,12 @@
+/* Wait and fallback states for cards 14 and 16. Classes prefixed cw-c-wait-. */
+.cw-c-wait { display: flex; flex-direction: column; gap: var(--cw-space-4); min-width: 0; }
+.cw-frame--mobile .cw-c-wait { margin: auto 0; }
+.cw-frame--desktop .cw-c-wait { grid-column: 1 / -1; max-width: 720px; justify-self: center; align-items: flex-start; }
+.cw-c-wait__title { margin: 0; font-family: var(--cw-font-display); font-weight: var(--cw-weight-display); letter-spacing: var(--cw-tracking-tight); font-size: var(--cw-fs-h2); line-height: 1.08; outline: none; overflow-wrap: anywhere; }
+.cw-c-wait__text { margin: 0; align-self: flex-start; padding: var(--cw-space-2) var(--cw-space-3); border-radius: var(--cw-radius-md); background: var(--cw-glass); font: 600 var(--cw-text-body)/1.4 var(--cw-font-body); }
+.cw-frame--desktop .cw-c-wait__text { font-size: var(--cw-text-h3); }
+.cw-c-wait__track { position: relative; height: 16px; max-width: 480px; border: 2px solid var(--cw-ink); border-radius: var(--cw-radius-pill); background: color-mix(in srgb, var(--cw-ink) 12%, transparent); overflow: hidden; }
+.cw-tone-dark .cw-c-wait__track { border-color: var(--cw-paper); }
+.cw-c-wait__track span { position: absolute; inset: 0 auto 0 0; border-radius: var(--cw-radius-pill); background: var(--cw-lime); border-right: 2px solid var(--cw-ink); transition: width var(--cw-dur-med) var(--cw-ease-out); }
+.cw-c-wait__track span.is-indeterminate { width: 35%; animation: cw-c-wait-slide 1.4s var(--cw-ease-out) infinite alternate; }
+@keyframes cw-c-wait-slide { from { transform: translateX(0); } to { transform: translateX(185%); } }

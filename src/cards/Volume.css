@@ -80,3 +80,9 @@
 .cw-frame--desktop .cw-c-volume-tile { padding: 14px 16px; }
 .cw-frame--desktop .cw-c-volume-tile b { font-size: 34px; }
 .cw-c-volume-tile--pink { background: var(--cw-pink); }
+
+/* Percentile badge (mobile) and benchmark source line. Ported from v2-mobile-02-volume.html. */
+.cw-c-volume-pct { right: 22px; top: 196px; z-index: 3; width: 112px; height: 112px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--cw-pink); color: var(--cw-ink); border: 3px solid var(--cw-ink); box-shadow: var(--cw-shadow-pop); --r: -10deg; transform: rotate(-10deg); animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) 900ms both; }
+.cw-c-volume-pct b { display: block; font: 900 30px/1 var(--cw-font-display); letter-spacing: var(--cw-tracking-tight); }
+.cw-c-volume-pct span { font-size: 12px; font-weight: 800; line-height: 1.15; }
+.cw-c-volume-bench { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.3; opacity: 0.8; }

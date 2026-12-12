@@ -13,6 +13,7 @@ import OpeningsCard from './Openings';
 import PiecesCard from './Pieces';
 import VariantsCard from './Variants';
 import TrophiesCard from './Trophies';
+import { shameLineCount } from '../analysis/shame';
 import ShameCard from './Shame';
 import BestGameCard from './BestGame';
 import LearnCard from './Learn';
@@ -47,7 +48,7 @@ export const ALL_CARDS: CardDef[] = [
   { id: 'pieces', label: 'Pieces', gradient: 'lime', frameTone: 'light', qualifies: (s) => s.pieces != null, Component: PiecesCard },
   { id: 'variants', label: 'Variants', gradient: 'sun', frameTone: 'light', bonus: true, qualifies: (s) => s.variants != null && s.variants.total > 0, Component: VariantsCard },
   { id: 'trophies', label: 'Trophy cabinet', gradient: 'violet', frameTone: 'light', qualifies: (s) => s.trophies != null && s.trophies.unlocked > 0, Component: TrophiesCard },
-  { id: 'shame', label: 'Hall of shame', gradient: 'ember', frameTone: 'dark', qualifies: (s) => s.shame != null, Component: ShameCard },
+  { id: 'shame', label: 'Hall of shame', gradient: 'ember', frameTone: 'dark', qualifies: (s) => s.shame != null && shameLineCount(s.shame) >= 2, Component: ShameCard },
   { id: 'best', label: 'Best game', gradient: 'night', frameTone: 'dark', qualifies: (s) => s.bestGame != null, Component: BestGameCard },
   { id: 'learn', label: 'Game to learn from', gradient: 'sunset', frameTone: 'light', qualifies: (s) => s.learn != null || (games(s) >= 10 && waiting(s.background.engine)), Component: LearnCard },
   { id: 'rivals', label: 'Rivals', gradient: 'ember', frameTone: 'dark', qualifies: (s) => s.rivals.nemesis != null || s.rivals.victim != null, Component: RivalsCard },

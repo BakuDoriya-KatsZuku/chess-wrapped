@@ -81,6 +81,13 @@ export function Story({ stats, cards, lines, tone, onClose, onShare, startAt = 0
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
 
+  // A card can hold the story while the player works on it (the meme sticker's source side and the puzzle dispatch this).
+  useEffect(() => {
+    const on = () => setPaused(true);
+    window.addEventListener('cw:hold-story', on);
+    return () => window.removeEventListener('cw:hold-story', on);
+  }, []);
+
   // Keyboard: arrows/Enter navigate, Space pauses, Esc closes.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

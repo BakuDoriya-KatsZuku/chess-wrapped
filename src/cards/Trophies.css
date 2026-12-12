@@ -1,0 +1,53 @@
+/* Card 11: trophy cabinet. Classes prefixed cw-c-trophies-. Light frame (violet). */
+.cw-frame--desktop .cw-c-trophies-stage { grid-template-columns: 8fr 13fr; }
+/* Mobile: the stage lets taps fall through to the tap zones except on the game links. */
+.cw-frame--mobile.cw-card-trophies .cw-stage { z-index: 5; pointer-events: none; }
+
+.cw-c-trophies-of { font-size: 0.4em; letter-spacing: var(--cw-tracking-tight); }
+
+.cw-c-trophies-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cw-c-trophies-b { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 6px 3px 7px; min-width: 0; border-radius: 12px; background: var(--cw-paper); color: var(--cw-ink); border: 2px solid var(--cw-ink); box-shadow: 2px 2px 0 var(--cw-ink); animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) var(--delay, 300ms) both; }
+.cw-c-trophies-medal { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--cw-ink); background: var(--m); color: var(--cw-ink); font-size: 17px; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--cw-ink) 22%, transparent); }
+.cw-c-trophies-medal svg { width: 15px; height: 15px; }
+.cw-c-trophies-txt { font-family: var(--cw-font-display); font-weight: 900; font-size: 12px; letter-spacing: -0.02em; }
+.cw-c-trophies-name { margin: 0; max-width: 100%; font-weight: 800; font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
+.cw-c-trophies-count { margin: 0; font-family: var(--cw-font-mono); font-weight: 700; font-size: 12px; line-height: 1.1; color: var(--cw-muted-on-light); }
+.cw-frame--mobile .cw-c-trophies-b:not(.cw-c-trophies-b--more) .cw-c-trophies-count { display: none; }
+.cw-c-trophies-b.is-legendary { background: var(--cw-yellow); }
+.cw-c-trophies-b.is-legendary .cw-c-trophies-count { color: var(--cw-ink); }
+.cw-c-trophies-b.is-locked { background: color-mix(in srgb, var(--cw-ink) 82%, transparent); color: var(--cw-paper); border-style: dashed; border-color: var(--cw-paper); box-shadow: none; }
+.cw-c-trophies-b.is-locked .cw-c-trophies-medal { background: transparent; border-color: var(--cw-paper); border-style: dashed; color: var(--cw-paper); box-shadow: none; }
+.cw-c-trophies-b.is-locked .cw-c-trophies-count { color: var(--cw-muted-on-dark); }
+.cw-c-trophies-b--more { justify-content: center; }
+.cw-c-trophies-big { font-family: var(--cw-font-display); font-weight: 900; font-size: var(--cw-text-h3); }
+.cw-c-trophies-tilelink { display: flex; flex-direction: column; align-items: center; gap: inherit; width: 100%; color: inherit; text-decoration: none; }
+.cw-c-trophies-tilelink:focus-visible { outline: 3px solid var(--cw-ink); outline-offset: 4px; border-radius: var(--cw-radius-sm); }
+
+/* No badge list: one pip per badge. */
+.cw-c-trophies-pips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; justify-items: center; padding: var(--cw-space-3); background: color-mix(in srgb, var(--cw-ink) 82%, transparent); border-radius: var(--cw-radius-md); }
+.cw-c-trophies-pip { width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--cw-ink); background: var(--m); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--cw-ink) 22%, transparent); animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) var(--delay, 300ms) both; }
+.cw-c-trophies-pip.is-locked { background: transparent; border: 2px dashed var(--cw-paper); box-shadow: none; }
+
+.cw-c-trophies-recs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cw-c-trophies-rec { padding: 8px 12px; }
+.cw-c-trophies-recnum { display: block; font-size: 22px; margin: 2px 0; }
+.cw-c-trophies-recnum small { font-size: 12px; letter-spacing: 0; }
+
+/* Desktop */
+.cw-frame--desktop .cw-c-trophies-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.cw-frame--desktop .cw-c-trophies-b { padding: 12px 6px; gap: 6px; box-shadow: 3px 3px 0 var(--cw-ink); }
+.cw-frame--desktop .cw-c-trophies-b.is-locked { box-shadow: none; }
+.cw-frame--desktop .cw-c-trophies-b--more { display: none; }
+.cw-frame--desktop .cw-c-trophies-medal { width: 48px; height: 48px; font-size: 26px; }
+.cw-frame--desktop .cw-c-trophies-medal svg { width: 22px; height: 22px; }
+.cw-frame--desktop .cw-c-trophies-txt, .cw-frame--desktop .cw-c-trophies-name { font-size: var(--cw-text-caption); }
+.cw-frame--desktop .cw-c-trophies-pips { grid-template-columns: repeat(10, 1fr); gap: 12px; padding: var(--cw-space-5); }
+.cw-frame--desktop .cw-c-trophies-pip { max-width: 48px; }
+.cw-frame--desktop .cw-c-trophies-recs { gap: var(--cw-space-4); }
+.cw-frame--desktop .cw-c-trophies-rec { padding: 14px 36px 14px 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.cw-frame--desktop .cw-c-trophies-recnum { grid-column: 1; grid-row: 1 / span 2; }
+.cw-frame--desktop .cw-c-trophies-reck { grid-column: 2; align-self: end; }
+.cw-frame--desktop .cw-c-trophies-recc { grid-column: 2; align-self: start; }
+.cw-frame--desktop .cw-c-trophies-recnum { font-size: 36px; margin: 0; white-space: nowrap; }
+.cw-frame--desktop .cw-c-trophies-recnum small { font-size: 0.4em; }
+.cw-frame--desktop .cw-c-trophies-rec .cwa-link__go { right: 14px; bottom: 12px; }

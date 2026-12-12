@@ -5,6 +5,7 @@ import { Meme } from '../story/chrome';
 import { Odometer } from '../ui/Odometer';
 import { PLATFORM_NAME } from '../app/run';
 import { delay, fmtDay, fmtN } from '../ui/format';
+import { beats, topShare } from './percentile';
 import './Volume.css';
 
 export default function VolumeCard({ stats, layout, line, tone }: CardProps) {
@@ -13,6 +14,8 @@ export default function VolumeCard({ stats, layout, line, tone }: CardProps) {
   const days = hours / 24;
   const busiestLabel = busiestDay ? fmtDay(busiestDay.ms) : '';
 
+  const pc = stats.percentiles;
+  const gamesPct = pc?.games ?? null;
   const topMonthValue = Math.max(0, ...byMonth);
   const topMonth = topMonthValue > 0 ? byMonth.indexOf(topMonthValue) : -1;
 
@@ -69,13 +72,19 @@ export default function VolumeCard({ stats, layout, line, tone }: CardProps) {
                 <span>of chess, nonstop</span>
               </div>
             )}
-            {topMonth >= 0 && (
+            {gamesPct != null ? (
+              <div className="cw-sticker cw-c-volume-tile cw-c-volume-tile--pink" data-component-id="volume-percentile">
+                <b>Top {topShare(gamesPct)}%</b>
+                <span>More games than {beats(gamesPct)}% of players</span>
+              </div>
+            ) : topMonth >= 0 && (
               <div className="cw-sticker cw-c-volume-tile cw-c-volume-tile--pink">
                 <b>{monthShort(topMonth)}</b>
                 <span>{fmtN(topMonthValue)} games, your busiest month</span>
               </div>
             )}
           </div>
+          {gamesPct != null && pc?.source && <p className="cw-c-volume-bench">{pc.source}</p>}
         </div>
       </main>
     );
@@ -89,6 +98,11 @@ export default function VolumeCard({ stats, layout, line, tone }: CardProps) {
   return (
     <>
       <div className="cw-deco cw-piece cw-c-volume-pawn" aria-hidden="true">&#9823;&#xFE0E;</div>
+      {gamesPct != null && (
+        <div className="cw-deco cw-c-volume-pct" role="img" aria-label={`${beats(gamesPct)}% of players played fewer games than you`}>
+          <b>{beats(gamesPct)}%</b><span>of players<br />played less</span>
+        </div>
+      )}
       <main className="cw-stage cw-c-volume">
         {tag}
         {hero}
@@ -125,6 +139,7 @@ export default function VolumeCard({ stats, layout, line, tone }: CardProps) {
             </div>
           </div>
         )}
+        {gamesPct != null && pc?.source && <p className="cw-c-volume-bench">{pc.source}</p>}
         {meme}
       </main>
     </>

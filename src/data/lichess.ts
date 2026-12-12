@@ -176,6 +176,7 @@ export async function fetchLichess(
     joinedMs: u.createdAt ?? null,
     ratings,
   };
+  onProgress({ platform: 'lichess', phase: 'games', games: 0, label: 'Fetching games', fraction: null, ratings });
   const { since, until } = yearWindow(year);
   const params = new URLSearchParams({
     since: String(since),

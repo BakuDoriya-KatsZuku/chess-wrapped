@@ -188,6 +188,7 @@ export async function fetchChesscom(
       games: games.length,
       label: `Fetching ${monthName(Number(mm) - 1)}`,
       fraction: i / months.length,
+      ratings,
     });
     const data = await getJson<{ games: CcGame[] }>(`${BASE}/${encodeURIComponent(user)}/games/${months[i]}`, opts);
     for (const g of data.games) {

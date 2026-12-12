@@ -1,0 +1,19 @@
+/* Share and compare surfaces. Tokens only. */
+.cw-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--cw-space-6);
+  z-index: 100;
+  transform: translateX(-50%);
+  max-width: calc(100vw - var(--cw-space-6));
+  padding: var(--cw-space-3) var(--cw-space-5);
+  border: 2px solid var(--cw-paper);
+  border-radius: var(--cw-radius-pill);
+  background: var(--cw-ink);
+  color: var(--cw-paper);
+  font: 700 var(--cw-text-caption) var(--cw-font-body);
+  box-shadow: 4px 4px 0 var(--cw-pink);
+  animation: cw-pop var(--cw-dur-med) var(--cw-ease-pop) both;
+}
+.cw-toast:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .cw-toast { animation: none; } }

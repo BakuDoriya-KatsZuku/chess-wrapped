@@ -94,4 +94,6 @@ export interface FetchProgress {
   label: string;
   /** 0-1 when known. */
   fraction: number | null;
+  /** Current ratings from the profile, once known (sets the loader puzzle level). */
+  ratings?: Partial<Record<Speed, number>>;
 }

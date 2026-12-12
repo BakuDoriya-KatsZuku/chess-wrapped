@@ -5,7 +5,7 @@ import { Meme } from '../story/chrome';
 import { monthName, monthShort } from '../data/year';
 import { Hero } from './kit';
 import { PLATFORM_NAME } from '../app/run';
-import { delay, fmtDay, fmtSigned } from '../ui/format';
+import { delay, fmtDay, fmtN, fmtSigned } from '../ui/format';
 import './kit.css';
 import './Rating.css';
 
@@ -230,7 +230,7 @@ function Table({ lines, sameSpeed, desktop }: { lines: RatingLine[]; sameSpeed: 
       {desktop && (<><br /><small>{fmtDay(ms)}</small></>)}
     </td>
   );
-  return (
+  const table = (
     <table className="cw-c-rating-table">
       <thead>
         <tr>
@@ -265,5 +265,23 @@ function Table({ lines, sameSpeed, desktop }: { lines: RatingLine[]; sameSpeed: 
         })}
       </tbody>
     </table>
+  );
+  const notes = lines.filter((l) => l.secondary != null);
+  return (
+    <>
+      {table}
+      {notes.length > 0 && (
+        <ul className="cw-c-rating-notes" aria-label="Second speed">
+          {notes.map((l) => {
+            const sec = l.secondary as NonNullable<RatingLine['secondary']>;
+            return (
+              <li key={`${l.platform}-${sec.speed}`}>
+                {lines.length > 1 ? `${PLATFORM_NAME[l.platform]} ` : ''}{cap(sec.speed)}: <b className={sec.net < 0 ? 'is-neg' : undefined}>{fmtSigned(sec.net)}</b> over {fmtN(sec.games)} games
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }

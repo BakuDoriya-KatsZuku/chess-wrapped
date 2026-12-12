@@ -16,7 +16,10 @@ export interface FamousGame {
   moves: string[];
   /** How the move list ends. 'other' means a resignation, agreed draw or no ending to check. */
   end: GameEnd;
-  /** Ply to jump to for "Skip to the good part" (the move after it is the key moment). */
+  /**
+   * Ply of the position just before the key moment. Playback runs fast up to a few moves before it,
+   * slows down for the key moment, then speeds up again.
+   */
   keyPly?: number;
   /** One-line caption per tone. Unhinged uses the spicy line. */
   caption: { mild: string; spicy: string };
@@ -39,18 +42,6 @@ export const FAMOUS_GAMES: FamousGame[] = [
     },
   },
   {
-    id: 'dance-of-the-knights',
-    title: 'Dance of the Knights',
-    players: 'Dubov vs Nepomniachtchi',
-    meta: 'World Blitz, Samarkand, 2023',
-    moves: g('1.Nf3 Nf6 2.Nd4 Nd5 3.Nb3 Nb6 4.Nc3 Nc6 5.Ne4 Ne5 6.Ng5 Ng4 7.Nf3 Nf6 8.Ng1 Ng8 9.Nc5 Nc4 10.Na4 Na5 11.Nc3 Nc6 12.Nb1 Nb8 13.Nf3'),
-    end: 'other',
-    caption: {
-      mild: 'Only knights moved. The arbiter scored it 0-0.',
-      spicy: "Arbiter's verdict: zero points each. Worth it.",
-    },
-  },
-  {
     id: 'opera-game',
     title: 'The Opera Game',
     players: 'Morphy vs Duke of Brunswick and Count Isouard',
@@ -64,6 +55,31 @@ export const FAMOUS_GAMES: FamousGame[] = [
     },
   },
   {
+    id: 'dance-of-the-knights',
+    title: 'Dance of the Knights',
+    players: 'Dubov vs Nepomniachtchi',
+    meta: 'World Blitz, Samarkand, 2023',
+    moves: g('1.Nf3 Nf6 2.Nd4 Nd5 3.Nb3 Nb6 4.Nc3 Nc6 5.Ne4 Ne5 6.Ng5 Ng4 7.Nf3 Nf6 8.Ng1 Ng8 9.Nc5 Nc4 10.Na4 Na5 11.Nc3 Nc6 12.Nb1 Nb8 13.Nf3'),
+    end: 'other',
+    caption: {
+      mild: 'Only knights moved. The arbiter scored it 0-0.',
+      spicy: "Arbiter's verdict: zero points each. Worth it.",
+    },
+  },
+  {
+    id: 'short-timman',
+    title: 'The king attacks',
+    players: 'Short vs Timman',
+    meta: 'Tilburg, 1991',
+    moves: g('1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 g6 5.Bc4 Nb6 6.Bb3 Bg7 7.Qe2 Nc6 8.O-O O-O 9.h3 a5 10.a4 dxe5 11.dxe5 Nd4 12.Nxd4 Qxd4 13.Re1 e6 14.Nd2 Nd5 15.Nf3 Qc5 16.Qe4 Qb4 17.Bc4 Nb6 18.b3 Nxc4 19.bxc4 Re8 20.Rd1 Qc5 21.Qh4 b6 22.Be3 Qc6 23.Bh6 Bh8 24.Rd8 Bb7 25.Rad1 Bg7 26.R8d7 Rf8 27.Bxg7 Kxg7 28.R1d4 Rae8 29.Qf6+ Kg8 30.h4 h5 31.Kh2 Rc8 32.Kg3 Rce8 33.Kf4 Bc8 34.Kg5'),
+    end: 'other',
+    keyPly: 46,
+    caption: {
+      mild: 'A king walks up the board to g5 with the queens still on.',
+      spicy: 'The king attacks. Yes, the king.',
+    },
+  },
+  {
     id: 'oh-no-my-queen',
     title: 'Oh no, my queen',
     players: 'The Stafford Gambit trap',
@@ -73,18 +89,6 @@ export const FAMOUS_GAMES: FamousGame[] = [
     caption: {
       mild: 'Oh no, my queen. Oh yes, checkmate.',
       spicy: 'Oh no, my queen. Oh yes, checkmate.',
-    },
-  },
-  {
-    id: 'fools-mate',
-    title: "Fool's Mate",
-    players: 'Black mates in two moves',
-    meta: 'The shortest possible game',
-    moves: g('1.f3 e5 2.g4 Qh4#'),
-    end: 'checkmate',
-    caption: {
-      mild: 'The fastest checkmate in chess. Two moves.',
-      spicy: 'The fastest loss in chess. Please do not.',
     },
   },
   {
@@ -101,6 +105,19 @@ export const FAMOUS_GAMES: FamousGame[] = [
     },
   },
   {
+    id: 'legals-mate',
+    title: "L\u00e9gal's Mate",
+    players: 'L\u00e9gal vs Saint Brie',
+    meta: 'Paris, 1750',
+    moves: g('1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6 5.Nxe5 Bxd1 6.Bxf7+ Ke7 7.Nd5#'),
+    end: 'checkmate',
+    keyPly: 8,
+    caption: {
+      mild: 'A queen is given away on move 5. The mate comes on move 7.',
+      spicy: 'Queen offered on move 5. Checkmate on move 7. He had a plan.',
+    },
+  },
+  {
     id: 'game-of-the-century',
     title: 'Game of the Century',
     players: 'Byrne vs Fischer',
@@ -114,6 +131,31 @@ export const FAMOUS_GAMES: FamousGame[] = [
     },
   },
   {
+    id: 'fools-mate',
+    title: "Fool's Mate",
+    players: 'Black mates in two moves',
+    meta: 'The shortest possible game',
+    moves: g('1.f3 e5 2.g4 Qh4#'),
+    end: 'checkmate',
+    caption: {
+      mild: 'The fastest checkmate in chess. Two moves.',
+      spicy: 'The fastest loss in chess. Please do not.',
+    },
+  },
+  {
+    id: 'carlsen-nepo-6',
+    title: 'The longest World Championship game',
+    players: 'Carlsen vs Nepomniachtchi',
+    meta: 'Game 6, Dubai, 2021 \u00b7 136 moves, 7 h 45 min',
+    moves: g('1.d4 Nf6 2.Nf3 d5 3.g3 e6 4.Bg2 Be7 5.O-O O-O 6.b3 c5 7.dxc5 Bxc5 8.c4 dxc4 9.Qc2 Qe7 10.Nbd2 Nc6 11.Nxc4 b5 12.Nce5 Nb4 13.Qb2 Bb7 14.a3 Nc6 15.Nd3 Bb6 16.Bg5 Rfd8 17.Bxf6 gxf6 18.Rac1 Nd4 19.Nxd4 Bxd4 20.Qa2 Bxg2 21.Kxg2 Qb7+ 22.Kg1 Qe4 23.Qc2 a5 24.Rfd1 Kg7 25.Rd2 Rac8 26.Qxc8 Rxc8 27.Rxc8 Qd5 28.b4 a4 29.e3 Be5 30.h4 h5 31.Kh2 Bb2 32.Rc5 Qd6 33.Rd1 Bxa3 34.Rxb5 Qd7 35.Rc5 e5 36.Rc2 Qd5 37.Rdd2 Qb3 38.Ra2 e4 39.Nc5 Qxb4 40.Nxe4 Qb3 41.Rac2 Bf8 42.Nc5 Qb5 43.Nd3 a3 44.Nf4 Qa5 45.Ra2 Bb4 46.Rd3 Kh6 47.Rd1 Qa4 48.Rda1 Bd6 49.Kg1 Qb3 50.Ne2 Qd3 51.Nd4 Kh7 52.Kh2 Qe4 53.Rxa3 Qxh4+ 54.Kg1 Qe4 55.Ra4 Be5 56.Ne2 Qc2 57.R1a2 Qb3 58.Kg2 Qd5+ 59.f3 Qd1 60.f4 Bc7 61.Kf2 Bb6 62.Ra1 Qb3 63.Re4 Kg7 64.Re8 f5 65.Raa8 Qb4 66.Rac8 Ba5 67.Rc1 Bb6 68.Re5 Qb3 69.Re8 Qd5 70.Rcc8 Qh1 71.Rc1 Qd5 72.Rb1 Ba7 73.Re7 Bc5 74.Re5 Qd3 75.Rb7 Qc2 76.Rb5 Ba7 77.Ra5 Bb6 78.Rab5 Ba7 79.Rxf5 Qd3 80.Rxf7+ Kxf7 81.Rb7+ Kg6 82.Rxa7 Qd5 83.Ra6+ Kh7 84.Ra1 Kg6 85.Nd4 Qb7 86.Ra2 Qh1 87.Ra6+ Kf7 88.Nf3 Qb1 89.Rd6 Kg7 90.Rd5 Qa2+ 91.Rd2 Qb1 92.Re2 Qb6 93.Rc2 Qb1 94.Nd4 Qh1 95.Rc7+ Kf6 96.Rc6+ Kf7 97.Nf3 Qb1 98.Ng5+ Kg7 99.Ne6+ Kf7 100.Nd4 Qh1 101.Rc7+ Kf6 102.Nf3 Qb1 103.Rd7 Qb2+ 104.Rd2 Qb1 105.Ng1 Qb4 106.Rd1 Qb3 107.Rd6+ Kg7 108.Rd4 Qb2+ 109.Ne2 Qb1 110.e4 Qh1 111.Rd7+ Kg8 112.Rd4 Qh2+ 113.Ke3 h4 114.gxh4 Qh3+ 115.Kd2 Qxh4 116.Rd3 Kf8 117.Rf3 Qd8+ 118.Ke3 Qa5 119.Kf2 Qa7+ 120.Re3 Qd7 121.Ng3 Qd2+ 122.Kf3 Qd1+ 123.Re2 Qb3+ 124.Kg2 Qb7 125.Rd2 Qb3 126.Rd5 Ke7 127.Re5+ Kf7 128.Rf5+ Ke8 129.e5 Qa2+ 130.Kh3 Qe6 131.Kh4 Qh6+ 132.Nh5 Qh7 133.e6 Qg6 134.Rf7 Kd8 135.f5 Qg1 136.Ng7'),
+    end: 'other',
+    keyPly: 158,
+    caption: {
+      mild: 'The longest World Championship game ever: 136 moves.',
+      spicy: '7 hours 45 minutes. Your loading screen is faster. Barely.',
+    },
+  },
+  {
     id: 'kasparovs-immortal',
     title: "Kasparov's Immortal",
     players: 'Kasparov vs Topalov',
@@ -124,6 +166,18 @@ export const FAMOUS_GAMES: FamousGame[] = [
     caption: {
       mild: 'A king hunt across the whole board.',
       spicy: 'The king ran the whole board. Did not help.',
+    },
+  },
+  {
+    id: 'scholars-mate',
+    title: "Scholar's Mate",
+    players: 'White mates in four moves',
+    meta: 'The first trap everyone learns',
+    moves: g('1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6 4.Qxf7#'),
+    end: 'checkmate',
+    caption: {
+      mild: 'Four moves. A first win for one player, a first lesson for the other.',
+      spicy: 'Four moves. One first win. One first lesson.',
     },
   },
   {
@@ -153,3 +207,24 @@ export const FAMOUS_GAMES: FamousGame[] = [
     },
   },
 ];
+
+export const MOVE_MS = 1000;
+/** Pace of the quiet stretches in long games. */
+export const FAST_MS = 260;
+export const START_HOLD_MS = 1200;
+/** Pause on the final position before the next game starts. */
+export const END_HOLD_MS = 3200;
+/** Plies on each side of keyPly that play at the normal pace. */
+const KEY_WINDOW = 6;
+
+/**
+ * How long to stay on the position after `ply` moves before the next move (or the next game).
+ * Short games play at one move per second. Long games with a key moment run fast through the
+ * quiet part and slow down around the key moment, so every game fits a short wait.
+ */
+export function playbackDelay(game: FamousGame, ply: number): number {
+  if (ply === 0) return START_HOLD_MS;
+  if (ply >= game.moves.length) return END_HOLD_MS;
+  if (game.moves.length <= 30 || game.keyPly === undefined) return MOVE_MS;
+  return Math.abs(ply - game.keyPly) <= KEY_WINDOW ? MOVE_MS : FAST_MS;
+}

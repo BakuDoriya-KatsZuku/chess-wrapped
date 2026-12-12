@@ -167,6 +167,8 @@ export interface PuzzleSessionStats {
   tried: number;
   rating: number;
   bestRating: number | null;
+  /** One entry per finished puzzle, in order: the result tiles on the card. Optional for old data. */
+  log?: Array<{ id: string; solved: boolean; piece: 'p' | 'n' | 'b' | 'r' | 'q' | 'k' }>;
 }
 
 // Card 19 Your 2027 (owner: replay work package)

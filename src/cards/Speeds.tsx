@@ -4,6 +4,7 @@ import { SPEEDS, type Speed } from '../data/types';
 import { Meme } from '../story/chrome';
 import { Odometer } from '../ui/Odometer';
 import { cap, delay, fmtN } from '../ui/format';
+import { beats, topShare } from './percentile';
 import './Speeds.css';
 
 const HINT: Record<Speed, string> = {
@@ -44,6 +45,8 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
   const second = [...used].filter((r) => r.speed !== top).sort((a, b) => b.n - a.n)[0];
   const maxN = Math.max(1, ...rows.map((r) => r.n));
   const topPct = pctOf(counts[top] ?? 0, total);
+  const pc = stats.percentiles;
+  const sharePct = pc?.topSpeedShare ?? null;
 
   const barLabel = `Share of games: ${used.map((r) => `${r.speed} ${pctLabel(r.n, total)}`).join(', ')}`;
   const headline = `of your games were ${top}.${second ? ` ${cap(second.speed)} came second.` : ''}`;
@@ -117,6 +120,19 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
               </div>
               {list(true)}
             </section>
+            {sharePct != null && (
+              <section className="cw-sticker cw-c-speeds-meter cw-anim-rise" style={delay(400)} aria-label={`${cap(top)} share percentile`} data-component-id="speeds-percentile">
+                <div className="cw-c-speeds-head">
+                  <h2>Your {top} share beats {beats(sharePct)}% of players</h2>
+                  <p>Top {topShare(sharePct)}%</p>
+                </div>
+                <div className="cw-c-speeds-mtrack" role="img" aria-label={`${beats(sharePct)}th percentile`} style={{ '--at': `${beats(sharePct)}%` } as CSSProperties}>
+                  <span className="cw-c-speeds-pin"><b>You, {topPct}% {top}</b><i /></span>
+                </div>
+                <div className="cw-c-speeds-mscale" aria-hidden="true"><span>0</span><span>50th</span><span>100th percentile</span></div>
+                {pc?.source && <p className="cw-c-speeds-bench">{pc.source}</p>}
+              </section>
+            )}
           </div>
         </main>
       </>
@@ -124,7 +140,7 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
   }
 
   return (
-    <main className="cw-stage cw-c-speeds">
+    <main className={`cw-stage cw-c-speeds${sharePct != null ? ' has-pct' : ''}`}>
       {tag}
       <div className="cw-c-speeds-hero-row">
         {hero}
@@ -138,6 +154,12 @@ export default function SpeedsCard({ stats, layout, line, tone }: CardProps) {
       <section className="cw-sticker cw-c-speeds-panel cw-anim-rise" style={delay(300)} aria-label="Games per time control">
         {bar}
         {list(false)}
+        {sharePct != null && (
+          <p className="cw-c-speeds-pctl" data-component-id="speeds-percentile">
+            <b>Top {topShare(sharePct)}%</b>
+            <span>Your {top} share beats {beats(sharePct)}% of players.{pc?.source && <small>{pc.source}</small>}</span>
+          </p>
+        )}
       </section>
       {meme}
     </main>

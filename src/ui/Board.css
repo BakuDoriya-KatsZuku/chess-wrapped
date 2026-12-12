@@ -41,3 +41,31 @@
 }
 .cw-board__co.is-rank { top: 2px; left: 2px; }
 .cw-board__co.is-file { bottom: 2px; right: 2px; }
+
+/* Playable board (loader Solve mode): squares are buttons. */
+.cw-board.is-interactive .cw-board__sq { padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.cw-board.is-interactive .cw-board__sq[aria-disabled="true"] { cursor: default; }
+.cw-board.is-interactive .cw-board__sq:focus-visible { outline: 3px solid var(--cw-ink); outline-offset: -3px; z-index: 1; }
+.cw-board__sq.is-sel { background: var(--cw-lime); }
+.cw-board__sq.has-dot::after {
+  content: "";
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cw-ink) 45%, transparent);
+  pointer-events: none;
+}
+.cw-board__sq.has-cap::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 4px solid color-mix(in srgb, var(--cw-ink) 45%, transparent);
+  pointer-events: none;
+}
+.cw-board__pc.is-pulse { display: inline-block; animation: cw-board-pulse 900ms var(--cw-ease-pop) 2; }
+@keyframes cw-board-pulse { 50% { transform: scale(1.2) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cw-board__pc.is-pulse { animation: none; }
+}

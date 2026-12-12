@@ -48,6 +48,24 @@ export interface Replay {
   finalFen: string;
   /** True when the move list failed to replay (bad SAN); the other fields are then partial. */
   broken: boolean;
+
+  // Additive fields (replay work package). Convention for ALL ply values in Replay:
+  // a ply is a 0-based index into `game.moves` (ply 0 = White's first move); `materialTrack[i]` is the
+  // material after `game.moves[i]`.
+  /** Rook (or exchange) sacrifices: sacrifice plies where the opponent's reply captured a rook. */
+  rookSacrifices: number;
+  /** Worst material the user held for two plies in a row (user minus opponent); 0 when never behind. */
+  sustainedMin: number;
+  /** The game ended in stalemate after an opponent move (the user is the stalemated side). */
+  stalemateAgainstUser: boolean;
+  /** The user's mate was a knight mate with every king neighbour blocked by its own pieces. */
+  smotheredMate: boolean;
+  /** The user's mate was a rook or queen mate on the enemy back rank. */
+  backRankMate: boolean;
+  /** Il Vaticano position occurred (see badges.ts). */
+  vaticano: boolean;
+  /** Bitmask of the per-game badges this game earns, bit (id - 1). See badges.ts. Bit 30 = legendary Dance. */
+  badges: number;
 }
 
 export interface EngineResult {

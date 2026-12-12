@@ -1,0 +1,101 @@
+/* Meme sticker, source side (the tilted paper sticker itself lives in styles/chrome-v2.css).
+   The sticker has no tone tag any more. With a source it becomes a quiet flip card: a peeled corner hints at it,
+   a tap turns it over to the moment's title and a link. */
+
+/* The tag used to sit on the top edge, so the top padding was larger; even it out. */
+.cw-frame--mobile .cw-meme { padding-top: 14px; }
+
+/* Both faces share one grid cell, so the sticker never changes size when it turns. */
+.cw-meme__stack { display: grid; }
+.cw-meme__face { grid-area: 1 / 1; min-width: 0; }
+.cw-meme--src.is-flipped .cw-meme__front,
+.cw-meme--src:not(.is-flipped) .cw-meme__back { visibility: hidden; }
+
+.cw-meme__back {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--cw-space-1);
+}
+.cw-meme__from {
+  margin: 0;
+  font-family: var(--cw-font-display);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.cw-meme__title { margin: 0; line-height: 1.25; }
+.cw-meme__link {
+  position: relative;            /* above the flip button, so the link takes its own taps */
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cw-space-1);
+  margin-top: var(--cw-space-1);
+  padding: 2px 0;
+  color: inherit;
+  font-size: var(--cw-text-caption);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.cw-meme__link svg { width: 14px; height: 14px; }
+.cw-meme__link:hover { background: var(--cw-lime); }
+.cw-meme__link:focus-visible { outline: 3px solid var(--cw-ink); outline-offset: 2px; }
+.cw-frame--desktop .cw-meme__from { font-size: 12px; }
+.cw-frame--desktop .cw-meme__link { font-size: var(--cw-text-body); }
+.cw-frame--desktop .cw-meme__link svg { width: 16px; height: 16px; }
+
+/* The flip control covers the whole sticker. */
+.cw-meme__flip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cw-meme__flip:focus-visible { outline: 3px solid var(--cw-ink); outline-offset: 4px; }
+.cw-tone-dark .cw-meme__flip:focus-visible { outline-color: var(--cw-paper); }
+
+/* Peeled corner: the only hint, and it goes away on the back. */
+.cw-meme--src::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  border-bottom-right-radius: calc(var(--cw-radius-sm) - 2px);
+  background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--cw-ink) 20%, transparent) 50%);
+  pointer-events: none;
+  transition: width var(--cw-dur-fast) var(--cw-ease-out), height var(--cw-dur-fast) var(--cw-ease-out);
+}
+.cw-frame--desktop .cw-meme--src::after { width: 18px; height: 18px; border-bottom-right-radius: calc(var(--cw-radius-md) - 2px); }
+.cw-meme--src:hover::after { width: 20px; height: 20px; }
+.cw-frame--desktop .cw-meme--src:hover::after { width: 26px; height: 26px; }
+.cw-meme--src.is-flipped::after { opacity: 0; }
+
+/* The turn: the sticker squeezes to its edge (rotateY through the individual `rotate` property, so the tilt and the
+   entrance animation on `transform` are untouched), the faces swap, and it opens again. */
+.cw-meme--src { transition: rotate 160ms ease-in; }
+.cw-meme--src.is-turning { rotate: y 90deg; }
+
+/* Mobile: the tap zones (z-index 4) sit above the stage (z-index 2). A stage that holds a flippable sticker is lifted
+   above them, and every pixel except real controls (and the sticker) falls through to the zones again. */
+.cw-frame--mobile .cw-stage:has(.cw-meme__flip) { z-index: 5; pointer-events: none; }
+.cw-frame--mobile .cw-stage:has(.cw-meme__flip) :is(a, button, input, select, textarea, summary, canvas, [role='button'], .cwb-live, .cw-meme) { pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-meme--src { transition: none; }
+  .cw-meme--src::after { transition: none; }
+}
